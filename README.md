@@ -1,6 +1,6 @@
 # Web Cheatsheets
 
-Năm cheatsheet web cho dev đã quen Flutter, Jetpack Compose, Dart và Kotlin:
+Sáu cheatsheet web cho dev đã quen Flutter, Jetpack Compose, Dart và Kotlin:
 
 | Trang | Nội dung |
 |---|---|
@@ -9,8 +9,9 @@ Năm cheatsheet web cho dev đã quen Flutter, Jetpack Compose, Dart và Kotlin:
 | [`js-ts/`](js-ts/) | JavaScript ES2023+ và TypeScript strict, có snippet chạy được trên trang |
 | [`angular/`](angular/) | Angular v17+ → v22: signals, DI, RxJS, forms, routing, `@defer`, SSR/hydration, bảo mật |
 | [`tailwind/`](tailwind/) | Tailwind CSS v4.3 trực quan: demo chạy thật, lab flex/grid, bảng màu, breakpoint, playground |
+| [`dotnet/`](dotnet/) | .NET backend: C# đối chiếu Kotlin/Dart, ASP.NET Core, EF Core, auth, testing, Docker (.NET 10 LTS, ghi chú .NET 11) |
 
-Trang chủ (`index.html`) có ô **tìm xuyên cả 5 cheatsheet**, tìm được cả tiêu đề lẫn nội dung/code (ví dụ `switchMap`, `inputmode`, `z-index`). Bấm vào kết quả sẽ mở đúng trang và tự lọc theo từ khóa (`?q=`).
+Trang chủ (`index.html`) có ô **tìm xuyên cả 6 cheatsheet**, tìm được cả tiêu đề lẫn nội dung/code (ví dụ `switchMap`, `inputmode`, `z-index`). Bấm vào kết quả sẽ mở đúng trang và tự lọc theo từ khóa (`?q=`).
 
 Site tĩnh thuần HTML/CSS/JS, **không cần build**, không phụ thuộc CDN cho phần code (Prism đã nằm trong `assets/vendor/`). Chỉ font lấy từ Google Fonts.
 
@@ -45,8 +46,8 @@ Mở trực tiếp file `index.html` bằng trình duyệt cũng xem được, n
 ## Cấu trúc
 
 ```
-├── index.html              # trang chủ: 5 card + tìm xuyên trang
-├── html/ css/ js-ts/ angular/ tailwind/
+├── index.html              # trang chủ: 6 card + tìm xuyên trang
+├── html/ css/ js-ts/ angular/ tailwind/ dotnet/
 │   └── index.html          # từng cheatsheet, tự chứa CSS/JS riêng
 ├── tailwind/tw-compiler.js # Tailwind 4.3.5 biên dịch trong trình duyệt (sinh bởi tools/tailwind)
 ├── assets/
@@ -77,7 +78,7 @@ Theme (Hệ thống / Sáng / Tối) lưu chung một khoá `cheatsheet-theme`, 
 
 ## Minh hoạ trực quan
 
-HTML, CSS, JS/TS và Angular có các khối **Minh hoạ** tương tác (event loop từng bước, marble diagram RxJS, cascade, injector tree…), vẽ bằng JS thuần, không thư viện:
+HTML, CSS, JS/TS, Angular và .NET có các khối **Minh hoạ** tương tác (event loop từng bước, marble diagram RxJS, cascade, injector tree…), vẽ bằng JS thuần, không thư viện:
 
 - `assets/viz.js`: lõi dùng chung (helper, CSS, tự theo theme Sáng/Tối qua biến của trang).
 - `assets/viz-<slug>.js`: các minh hoạ của từng trang, đăng ký bằng `VZ.add('ten', fn)`.
