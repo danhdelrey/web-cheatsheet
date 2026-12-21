@@ -1,0 +1,3426 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>.NET Backend Cheatsheet</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../assets/site.js" data-page="dotnet"></script>
+<script src="../assets/viz.js" defer></script>
+<script src="../assets/viz-dotnet.js" defer></script>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta name="description" content="Cheatsheet C#, ASP.NET Core và EF Core cho dev đã quen Kotlin, Dart: đối chiếu cú pháp, minimal API, middleware, DI, database, JWT, test, Docker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sidebar mục lục cố định bên trái + vùng nội dung dạng grid card; mobile: sidebar trượt ra từ menu */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #eceef3;
+  --fg: #171923;
+  --muted: #5a5f70;
+  --line: #dde0e8;
+  --accent: #5b34c9;
+  --accent-soft: #ece6fb;
+  --new: #0d7565;
+  --new-soft: #dff2ee;
+  --warn: #8a5300;
+  --warn-soft: #fff4dc;
+  --warn-line: #eec36b;
+  --code-bg: #f7f8fb;
+  --tk-kw: #5b34c9;
+  --tk-str: #1b6a3a;
+  --tk-fn: #2a4cb0;
+  --tk-cm: #7b8192;
+  --tk-num: #9a4a00;
+  --tk-attr: #a3124f;
+  --tk-punc: #575d6e;
+  --shadow: 0 1px 2px rgba(23, 25, 35, .05), 0 2px 8px rgba(23, 25, 35, .04);
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --sidebar-w: 272px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1117; --surface: #161922; --surface-2: #1e222c; --fg: #e6e8ee; --muted: #9ba1b2; --line: #2a2f3b;
+    --accent: #b39bff; --accent-soft: #271f42; --new: #52d0b4; --new-soft: #10302a;
+    --warn: #f2c46e; --warn-soft: #2b2312; --warn-line: #6a5223; --code-bg: #11141b;
+    --tk-kw: #b9a3ff; --tk-str: #8ed6a0; --tk-fn: #86adff; --tk-cm: #6d7488; --tk-num: #f1aa6c; --tk-attr: #ff8fb5; --tk-punc: #a9afc1;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1117; --surface: #161922; --surface-2: #1e222c; --fg: #e6e8ee; --muted: #9ba1b2; --line: #2a2f3b;
+  --accent: #b39bff; --accent-soft: #271f42; --new: #52d0b4; --new-soft: #10302a;
+  --warn: #f2c46e; --warn-soft: #2b2312; --warn-line: #6a5223; --code-bg: #11141b;
+  --tk-kw: #b9a3ff; --tk-str: #8ed6a0; --tk-fn: #86adff; --tk-cm: #6d7488; --tk-num: #f1aa6c; --tk-attr: #ff8fb5; --tk-punc: #a9afc1;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg);
+}
+a { color: var(--accent); }
+code, kbd { font-family: var(--font-mono); font-size: .86em; }
+:not(pre) > code {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: .05em .35em; white-space: nowrap;
+}
+td :not(pre) > code, .note :not(pre) > code { white-space: normal; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; background: var(--surface); color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== Shell ===== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--line); background: var(--surface);
+  padding-block: calc(20px + env(safe-area-inset-top, 0px)) 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-left: 6px; }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--accent); color: var(--surface); font-weight: 700; font-size: 15px; flex: none;
+}
+.brand-name { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.nav a {
+  display: grid; grid-template-columns: 26px 1fr; align-items: baseline;
+  padding: 6px 8px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.35;
+}
+.nav a .num { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); opacity: .75; font-variant-numeric: tabular-nums; }
+.nav a:hover { background: var(--surface-2); color: var(--fg); }
+.nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav a.active .num { color: var(--accent); opacity: 1; }
+.nav li.no-match a { opacity: .35; }
+.sidebar-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+
+.main { min-width: 0; }
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.toolbar-inner {
+  max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+  padding-block: 10px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+.icon-btn {
+  flex: none; width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn svg { width: 18px; height: 18px; }
+#menuBtn { display: none; }
+.search { position: relative; flex: 1; min-width: 0; max-width: 560px; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.search input {
+  width: 100%; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  font: inherit; font-size: 14.5px; padding: 0 64px 0 36px;
+}
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search .hint { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
+.result-count { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spacer { flex: 1; }
+
+.content {
+  max-width: 1240px; margin: 0 auto;
+  padding-block: 28px 80px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+
+/* ===== Hero ===== */
+.hero { display: grid; gap: 14px; margin-bottom: 36px; }
+.hero h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.12; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+.hero h1 span { color: var(--accent); }
+.hero p { margin: 0; color: var(--muted); max-width: 68ch; }
+.version-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-top: 6px;
+}
+.ver {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; min-width: 0;
+}
+.ver b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--new); margin-bottom: 2px; }
+.ver.cur b { color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); align-items: center; }
+
+/* ===== Section ===== */
+.section { scroll-margin-top: 76px; margin-bottom: 52px; }
+.section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+.section-head .idx {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 6px; padding: 1px 7px; font-variant-numeric: tabular-nums;
+}
+.section h2 { font-size: 24px; line-height: 1.25; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.section-intro { color: var(--muted); margin: 0 0 18px; max-width: 75ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 470px), 1fr)); gap: 16px; align-items: start; }
+.card {
+  min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
+}
+.card.wide { grid-column: 1 / -1; }
+.card[hidden] { display: none !important; }
+.card h3 { margin: 0; font-size: 16.5px; line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.card > p, .card li { margin: 0; font-size: 14.5px; }
+.card p + p { margin-top: -4px; }
+.card ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.tag:not(.token) {   /* :not(.token): tránh đụng class "tag" của Prism trong code HTML */
+  font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; border-radius: 5px; padding: 2px 6px; line-height: 1.4;
+  background: var(--surface-2); color: var(--muted);
+}
+.tag.new:not(.token) { background: var(--new-soft); color: var(--new); }
+.tag.old:not(.token) { background: var(--surface-2); color: var(--muted); text-decoration: none; }
+.note {
+  border: 1px solid var(--warn-line); background: var(--warn-soft); border-radius: 9px; padding: 10px 12px; font-size: 14px; color: var(--fg);
+}
+.note strong:first-child { color: var(--warn); }
+.note ul { margin-top: 4px; }
+.tip { border-left: 3px solid var(--new); padding: 2px 0 2px 12px; font-size: 14px; color: var(--muted); }
+
+/* ===== Code ===== */
+.code { border: 1px solid var(--line); border-radius: 9px; background: var(--code-bg); overflow: hidden; min-width: 0; }
+.code-head {
+  display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+.code-head .lang { font-family: var(--font-mono); font-weight: 500; letter-spacing: .02em; }
+.code-head .file { font-family: var(--font-mono); color: var(--fg); opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.copy-btn {
+  margin-left: auto; flex: none; font: inherit; font-size: 12px; color: var(--muted); background: transparent;
+  border: 1px solid transparent; border-radius: 6px; padding: 3px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.copy-btn:hover { border-color: var(--line); color: var(--fg); background: var(--surface); }
+.copy-btn.done { color: var(--new); }
+.copy-btn svg { width: 13px; height: 13px; }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; tab-size: 2; }
+.code pre code { font-size: inherit; color: var(--fg); background: none; border: 0; padding: 0; white-space: pre; }
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--tk-cm); font-style: italic; }
+.token.keyword, .token.tag, .token.boolean, .token.important { color: var(--tk-kw); }
+.token.string, .token.attr-value, .token.template-string, .token.char, .token.regex { color: var(--tk-str); }
+.token.function, .token.class-name, .token.builtin { color: var(--tk-fn); }
+.token.number, .token.constant, .token.symbol { color: var(--tk-num); }
+.token.attr-name, .token.property, .token.decorator, .token.annotation, .token.parameter { color: var(--tk-attr); }
+.token.punctuation, .token.operator { color: var(--tk-punc); }
+.token.tag .token.punctuation { color: var(--tk-punc); }
+.token.decorator .token.function { color: var(--tk-attr); }
+
+/* ===== Tables ===== */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+td code { font-size: 12.5px; }
+
+/* ===== DI hierarchy diagram ===== */
+.stack { display: grid; gap: 6px; }
+.stack div {
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; background: var(--surface-2);
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+}
+.stack div b { font-size: 13.5px; }
+.stack div span { color: var(--muted); font-size: 13px; }
+.stack .el { border-color: var(--accent); background: var(--accent-soft); }
+.stack .env { border-color: var(--new); background: var(--new-soft); }
+.stack .arrow { border: 0; background: none; padding: 0 12px; color: var(--muted); font-size: 12px; }
+
+/* ===== Đối chiếu Kotlin / Dart ===== */
+.eq { margin: 0; padding: 9px 12px; border-radius: 9px; background: var(--accent-soft); font-size: 14px; }
+.eq > b:first-child { color: var(--accent); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14.5px; }
+.note code, .eq code { white-space: normal !important; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .toolbar .spacer { display: none; } }
+.steps li::marker { color: var(--accent); font-weight: 600; }
+
+/* ===== Empty search ===== */
+.empty { display: none; text-align: center; padding: 60px 16px; color: var(--muted); }
+.empty.show { display: block; }
+.empty b { color: var(--fg); display: block; font-size: 17px; margin-bottom: 4px; }
+
+.overlay { display: none; }
+
+/* ===== Mobile ===== */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: fixed; z-index: 50; top: 0; left: 0; bottom: 0; width: min(86vw, 300px); height: auto;
+    transform: translateX(-102%); transition: transform .22s ease; box-shadow: 0 0 40px rgba(0,0,0,.25);
+  }
+  body.nav-open .sidebar { transform: none; }
+  body.nav-open .overlay { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 18, .45); }
+  #menuBtn { display: grid; }
+  .toolbar-inner { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .content { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-top: 22px; }
+  .search .hint, .result-count { display: none; }
+  .card { padding: 14px 14px 13px; }
+  .section h2 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Mục lục">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">C#</div>
+      <div><div class="brand-name">.NET Backend</div><div class="brand-sub">cho dev Kotlin &amp; Dart</div></div>
+    </div>
+    <ul class="nav" id="nav">
+      <li><a href="#mental-model"><span class="num">01</span>Mental model</a></li>
+      <li><a href="#cli"><span class="num">02</span>CLI &amp; project</a></li>
+      <li><a href="#csharp"><span class="num">03</span>C# cơ bản</a></li>
+      <li><a href="#types"><span class="num">04</span>Class, record, generics</a></li>
+      <li><a href="#linq"><span class="num">05</span>LINQ</a></li>
+      <li><a href="#async"><span class="num">06</span>Async &amp; song song</a></li>
+      <li><a href="#errors"><span class="num">07</span>Lỗi &amp; tài nguyên</a></li>
+      <li><a href="#minimal-api"><span class="num">08</span>Minimal API</a></li>
+      <li><a href="#controllers"><span class="num">09</span>Controller</a></li>
+      <li><a href="#pipeline"><span class="num">10</span>Middleware &amp; lỗi chung</a></li>
+      <li><a href="#di"><span class="num">11</span>Dependency Injection</a></li>
+      <li><a href="#config"><span class="num">12</span>Cấu hình &amp; secret</a></li>
+      <li><a href="#json"><span class="num">13</span>DTO, JSON, validation</a></li>
+      <li><a href="#efcore"><span class="num">14</span>EF Core</a></li>
+      <li><a href="#auth"><span class="num">15</span>Auth &amp; CORS</a></li>
+      <li><a href="#integration"><span class="num">16</span>HttpClient, nền, realtime</a></li>
+      <li><a href="#operations"><span class="num">17</span>Cache, tải, log</a></li>
+      <li><a href="#testing"><span class="num">18</span>Testing</a></li>
+      <li><a href="#architecture"><span class="num">19</span>Tổ chức code</a></li>
+      <li><a href="#deploy"><span class="num">20</span>Docker &amp; deploy</a></li>
+      <li><a href="#gotchas"><span class="num">21</span>Bẫy hay gặp</a></li>
+      <li><a href="#migrate"><span class="num">22</span>Cũ → Mới, thư viện</a></li>
+    </ul>
+    <div class="sidebar-foot">Nhấn <kbd>/</kbd> để tìm, <kbd>Esc</kbd> để xóa từ khóa.</div>
+  </aside>
+
+  <div class="main">
+    <div class="toolbar">
+      <div class="toolbar-inner">
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Mở mục lục" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <label class="search" for="searchInput">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Tìm: record, Include, 401, scoped, lưu ý…" autocomplete="off" spellcheck="false" aria-label="Tìm trong cheatsheet">
+          <span class="hint"><kbd>/</kbd></span>
+        </label>
+        <span class="result-count" id="resultCount" aria-live="polite"></span>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <main class="content" id="content">
+      <header class="hero">
+        <h1>.NET Backend <span>Cheatsheet</span></h1>
+        <p>C#, ASP.NET Core và EF Core cho dev đã quen Kotlin và Dart. Mỗi khái niệm đặt cạnh thứ bạn đã biết, kèm snippet copy được và những chỗ nhìn giống mà chạy khác.</p>
+        <div class="version-strip">
+          <div class="ver cur"><b>.NET 11 · 11/2026</b>C# 15 có <code>union</code> và <code>closed</code>; validate async; OpenAPI 3.2 mặc định. Bản STS.</div>
+          <div class="ver"><b>.NET 10 · 11/2025</b>C# 14, <code>AddValidation()</code> cho minimal API, chạy thẳng file <code>.cs</code>. Bản LTS, dùng làm chuẩn cho trang này.</div>
+          <div class="ver"><b>Hai bản hết hỗ trợ cùng ngày</b>14/11/2028. Project mới chọn bản nào cũng được; công ty thường chọn LTS.</div>
+        </div>
+        <div class="legend"><span><span class="tag new">.NET 11</span> cần bản mới nhất</span><span>🎯 tương đương Kotlin / Dart</span><span>⚠️ lỗi hay gặp</span></div>
+      </header>
+
+      <div class="empty" id="emptyState"><b>Không tìm thấy kết quả</b>Thử từ khóa khác, ví dụ <code>record</code>, <code>DbContext</code> hoặc tên bên Kotlin như <code>suspend</code>.</div>
+
+      <!-- ============ 01 Mental model ============ -->
+      <section class="section" id="mental-model">
+        <div class="section-head"><span class="idx">01</span><h2>Mental model: từ app Kotlin/Dart sang server .NET</h2></div>
+        <p class="section-intro">Đọc mục này trước. C# rất gần Kotlin, phần khó hơn là đổi cách nghĩ: từ một app phục vụ một người dùng sang một process phục vụ hàng nghìn request cùng lúc.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Tên nào là cái gì</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>.NET</th><th>Là gì</th><th>Gần với</th></tr></thead>
+              <tbody>
+                <tr><td>C#</td><td>Ngôn ngữ</td><td>Kotlin, Dart</td></tr>
+                <tr><td>.NET runtime (CLR)</td><td>Chạy bytecode IL, có JIT và GC</td><td>JVM, Dart VM</td></tr>
+                <tr><td>.NET SDK</td><td>Lệnh <code>dotnet</code>: build, chạy, test</td><td>Gradle, lệnh <code>dart</code>/<code>flutter</code></td></tr>
+                <tr><td>NuGet</td><td>Kho package</td><td>Maven Central, pub.dev</td></tr>
+                <tr><td>ASP.NET Core</td><td>Framework web/API</td><td>Ktor, Spring Boot, shelf</td></tr>
+                <tr><td>Kestrel</td><td>Web server nằm ngay trong process</td><td>Netty bên dưới Ktor</td></tr>
+                <tr><td>EF Core</td><td>ORM</td><td>Room, Drift, Exposed</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Server khác app ở đâu</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th></th><th>App Flutter / Compose</th><th>Server ASP.NET Core</th></tr></thead>
+              <tbody>
+                <tr><td>Người dùng</td><td>Một</td><td>Hàng nghìn, cùng lúc</td></tr>
+                <tr><td>Thread</td><td>UI thread / main isolate</td><td>Thread pool, không có main thread để "quay về"</td></tr>
+                <tr><td>State</td><td>Giữ trong ViewModel, BLoC</td><td>Không giữ trong RAM; nằm ở database hoặc cache</td></tr>
+                <tr><td>Vòng đời object</td><td>Theo màn hình</td><td>Theo request (scoped)</td></tr>
+                <tr><td>Dữ liệu vào</td><td>Từ API mình tin được</td><td>Từ bất kỳ ai, phải validate hết</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card wide">
+            <h3>Biến dùng chung là race condition</h3>
+            <p>Hai request chạy trên hai thread thật, song song thật. Biến <code>static</code> hoặc field của singleton bị sửa cùng lúc sẽ sai số liệu, mà chạy thử một mình thì không bao giờ thấy.</p>
+            <script type="text/x-code" data-lang="cs">
+              var count = 0;
+
+              // ❌ hai request cùng đọc 41, cùng ghi 42 → mất một lượt
+              app.MapPost("/hit-sai", () => ++count);
+
+              // ✅ dùng phép cộng nguyên tử (để hai thread không giẫm lên nhau)
+              app.MapPost("/hit-dung", () => Interlocked.Increment(ref count));
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Dart không gặp chuyện này trong một isolate vì chỉ có một thread. Kotlin thì gặp y hệt khi chạy trên <code>Dispatchers.Default</code> và sửa bằng <code>AtomicInteger</code> hoặc <code>Mutex</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>Một request đi qua những lớp nào</h3>
+            <div class="stack">
+              <div><b>Kestrel</b><span>nhận kết nối HTTP, dựng <code>HttpContext</code></span></div>
+              <div class="el"><b>Middleware</b><span>bắt lỗi, CORS, xác thực, phân quyền (mục 10)</span></div>
+              <div class="el"><b>Endpoint</b><span>minimal API hoặc controller: bind tham số, validate (mục 8, 9, 13)</span></div>
+              <div class="env"><b>Service</b><span>nghiệp vụ, do DI tạo cho từng request (mục 11)</span></div>
+              <div class="env"><b>DbContext</b><span>đọc ghi database (mục 14)</span></div>
+              <div class="arrow">↑ kết quả đi ngược lại đúng đường cũ, thành JSON</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Dùng phiên bản nào</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Bản</th><th>Ngôn ngữ</th><th>Loại</th><th>Hỗ trợ tới</th></tr></thead>
+              <tbody>
+                <tr><td>.NET 11</td><td>C# 15</td><td>STS</td><td>14/11/2028</td></tr>
+                <tr><td>.NET 10</td><td>C# 14</td><td>LTS</td><td>14/11/2028</td></tr>
+                <tr><td>.NET 8, 9</td><td>C# 12, 13</td><td></td><td>Đã hết từ 10/11/2026</td></tr>
+                <tr><td>.NET Framework 4.x</td><td>C# 7.3</td><td>Cũ, chỉ Windows</td><td>Theo Windows; không viết mới</td></tr>
+              </tbody>
+            </table></div>
+            <p>Code trong trang này viết cho <b>.NET 10</b>. Chỗ nào cần bản 11 có nhãn <span class="tag new">.NET 11</span>.</p>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> ".NET Framework" và ".NET" là hai nền tảng khác nhau. Tìm tài liệu mà thấy <code>Web.config</code>, <code>Global.asax</code>, <code>System.Web</code> thì đó là đồ cũ, bỏ qua.</div>
+          </article>
+
+          <article class="card wide">
+            <h3>Bảng đối chiếu nhanh</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Khái niệm</th><th>Kotlin</th><th>Dart</th><th>C#</th><th>Mục</th></tr></thead>
+              <tbody>
+                <tr><td>Biến không gán lại</td><td><code>val x = 1</code></td><td><code>final x = 1</code></td><td>Không có cho biến cục bộ, dùng <code>var x = 1</code></td><td>3</td></tr>
+                <tr><td>Null an toàn</td><td><code>String?</code> (lỗi compile)</td><td><code>String?</code> (lỗi compile)</td><td><code>string?</code> (chỉ <b>cảnh báo</b>)</td><td>3</td></tr>
+                <tr><td>Data class</td><td><code>data class</code></td><td>freezed, <code>Equatable</code></td><td><code>record</code></td><td>4</td></tr>
+                <tr><td>Sealed class</td><td><code>sealed interface</code></td><td><code>sealed class</code></td><td><code>abstract record</code>; <code>closed</code>/<code>union</code> từ C# 15</td><td>4</td></tr>
+                <tr><td>Xử lý list</td><td><code>filter</code>, <code>map</code></td><td><code>where</code>, <code>map</code></td><td>LINQ: <code>Where</code>, <code>Select</code></td><td>5</td></tr>
+                <tr><td>Bất đồng bộ</td><td><code>suspend fun</code></td><td><code>Future</code></td><td><code>Task</code></td><td>6</td></tr>
+                <tr><td>Luồng dữ liệu</td><td><code>Flow</code></td><td><code>Stream</code></td><td><code>IAsyncEnumerable</code></td><td>6</td></tr>
+                <tr><td>Hủy tác vụ</td><td>Theo scope, tự lan xuống</td><td><code>CancelToken</code> (dio)</td><td><code>CancellationToken</code>, truyền tay</td><td>6</td></tr>
+                <tr><td>DI</td><td>Hilt, Koin</td><td>get_it, Riverpod</td><td>Có sẵn trong framework</td><td>11</td></tr>
+                <tr><td>JSON</td><td>kotlinx.serialization</td><td>json_serializable</td><td>System.Text.Json, có sẵn</td><td>13</td></tr>
+                <tr><td>Database</td><td>Room</td><td>Drift</td><td>EF Core</td><td>14</td></tr>
+                <tr><td>Test</td><td>JUnit, MockK</td><td><code>test</code>, mocktail</td><td>xUnit, NSubstitute</td><td>18</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card wide">
+            <h3>Lộ trình học gợi ý</h3>
+            <ol class="steps">
+              <li><b>Đọc mục 3, 4, 5</b> (để viết được C# theo kiểu C#, không phải Kotlin dịch từng chữ).</li>
+              <li><b>Dựng một API in-memory bằng mục 2 và 8</b> (để thấy request vào, JSON ra trước khi vướng database).</li>
+              <li><b>Đọc mục 10, 11</b> (để hiểu request đi qua đâu và object sống bao lâu; phần lớn lỗi khó hiểu nằm ở đây).</li>
+              <li><b>Thêm EF Core bằng mục 14</b> (để có dữ liệu thật và biết nhìn SQL sinh ra).</li>
+              <li><b>Thêm đăng nhập bằng mục 15, rồi nối app Angular hoặc Flutter vào</b> (để gặp CORS và 401/403 sớm).</li>
+              <li><b>Viết integration test bằng mục 18, đóng Docker bằng mục 20</b> (để có một project chạy được từ đầu tới cuối).</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 02 CLI ============ -->
+      <section class="section" id="cli">
+        <div class="section-head"><span class="idx">02</span><h2>CLI &amp; cấu trúc project</h2></div>
+        <p class="section-intro">Lệnh <code>dotnet</code> gộp vai trò của Gradle lẫn <code>flutter</code>/<code>dart</code>. Làm được mọi thứ mà không cần Visual Studio.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Dựng một solution API từ đầu</h3>
+            <script type="text/x-code" data-lang="bash">
+              # 1. Kiểm tra SDK (để chắc đang dùng bản 10 trở lên)
+              dotnet --version
+
+              # 2. Tạo solution (để gom nhiều project mở cùng lúc, giống settings.gradle.kts)
+              mkdir Shop && cd Shop
+              dotnet new sln -n Shop
+
+              # 3. Tạo project API (để có sẵn Program.cs, appsettings.json, OpenAPI)
+              dotnet new webapi -n Shop.Api -o src/Shop.Api
+              #    thêm --use-controllers nếu team dùng controller thay vì minimal API
+
+              # 4. Tạo project test (để tách code test khỏi code chạy thật)
+              dotnet new xunit -n Shop.Tests -o tests/Shop.Tests
+
+              # 5. Đăng ký vào solution (để dotnet build / dotnet test ở thư mục gốc chạy hết)
+              dotnet sln add src/Shop.Api tests/Shop.Tests
+
+              # 6. Cho project test thấy project API (để gọi được class bên trong)
+              dotnet add tests/Shop.Tests reference src/Shop.Api
+
+              # 7. Tạo .gitignore (để không commit bin/ và obj/)
+              dotnet new gitignore
+
+              # 8. Tin chứng chỉ dev (để trình duyệt không chặn https://localhost)
+              dotnet dev-certs https --trust
+
+              # 9. Chạy và tự nạp lại khi sửa code (để khỏi tắt mở, gần như hot reload)
+              dotnet watch --project src/Shop.Api
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Lệnh dùng hằng ngày</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Việc</th><th>dotnet</th><th>Gradle / pub</th></tr></thead>
+              <tbody>
+                <tr><td>Tải package</td><td><code>dotnet restore</code> (build tự gọi)</td><td>Gradle sync, <code>pub get</code></td></tr>
+                <tr><td>Build</td><td><code>dotnet build</code></td><td><code>./gradlew build</code></td></tr>
+                <tr><td>Chạy</td><td><code>dotnet run</code></td><td><code>flutter run</code></td></tr>
+                <tr><td>Test</td><td><code>dotnet test</code></td><td><code>./gradlew test</code>, <code>dart test</code></td></tr>
+                <tr><td>Thêm package</td><td><code>dotnet add package Dapper</code></td><td><code>dart pub add dio</code></td></tr>
+                <tr><td>Package cũ / có lỗ hổng</td><td><code>dotnet list package --outdated</code>, <code>--vulnerable</code></td><td><code>dart pub outdated</code></td></tr>
+                <tr><td>Format code</td><td><code>dotnet format</code></td><td>ktlint, <code>dart format</code></td></tr>
+                <tr><td>Dọn output</td><td><code>dotnet clean</code></td><td><code>flutter clean</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>File <code>.csproj</code></h3>
+            <p>Vai trò của <code>build.gradle.kts</code> hoặc <code>pubspec.yaml</code>. Mọi file <code>.cs</code> trong thư mục tự được biên dịch, không phải khai báo.</p>
+            <script type="text/x-code" data-lang="xml" data-file="Shop.Api.csproj">
+              <Project Sdk="Microsoft.NET.Sdk.Web">
+                <PropertyGroup>
+                  <TargetFramework>net10.0</TargetFramework>
+                  <Nullable>enable</Nullable>
+                  <ImplicitUsings>enable</ImplicitUsings>
+                  <!-- biến cảnh báo null thành lỗi (để null safety chặt như Kotlin) -->
+                  <WarningsAsErrors>nullable</WarningsAsErrors>
+                </PropertyGroup>
+
+                <ItemGroup>
+                  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
+                </ItemGroup>
+              </Project>
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Trong project có gì</h3>
+            <script type="text/x-code" data-lang="text">
+              src/Shop.Api/
+              ├── Program.cs                    # điểm vào: đăng ký DI, middleware, endpoint
+              ├── appsettings.json              # cấu hình chung, được commit
+              ├── appsettings.Development.json  # ghi đè khi chạy ở máy
+              ├── Properties/
+              │   └── launchSettings.json       # cổng, biến môi trường khi dotnet run
+              ├── Features/                     # code của bạn, chia theo tính năng (mục 19)
+              ├── Shop.Api.csproj
+              ├── bin/                          # output, không commit
+              └── obj/                          # file trung gian, không commit
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Quy tắc đặt tên</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Thứ</th><th>C#</th><th>So với Kotlin/Dart</th></tr></thead>
+              <tbody>
+                <tr><td>Class, record, enum</td><td><code>OrderService</code></td><td>Giống</td></tr>
+                <tr><td>Method, property</td><td><code>GetById</code>, <code>TotalPrice</code></td><td><b>Viết hoa chữ đầu</b></td></tr>
+                <tr><td>Biến, tham số</td><td><code>orderId</code></td><td>Giống</td></tr>
+                <tr><td>Field private</td><td><code>_repo</code></td><td>Giống Dart, nhưng <code>_</code> chỉ là quy ước</td></tr>
+                <tr><td>Interface</td><td><code>IOrderService</code></td><td>Có chữ <code>I</code> ở đầu</td></tr>
+                <tr><td>Method async</td><td><code>GetByIdAsync</code></td><td>Có đuôi <code>Async</code></td></tr>
+                <tr><td>Hằng số</td><td><code>MaxRetry</code></td><td>Không phải <code>MAX_RETRY</code></td></tr>
+                <tr><td>Namespace</td><td><code>Shop.Api.Features.Orders</code></td><td>Theo thư mục, viết hoa</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Chạy một file <code>.cs</code> <span class="tag new">.NET 10+</span></h3>
+            <p>Không cần project, giống <code>dart run file.dart</code> hoặc <code>.kts</code>. Hợp để thử cú pháp hay viết script.</p>
+            <script type="text/x-code" data-lang="cs" data-file="hello.cs">
+              #:sdk Microsoft.NET.Sdk.Web
+              // cần thư viện thì thêm dòng dạng  #:package Humanizer@2.14.1
+
+              var app = WebApplication.Create(args);
+              app.MapGet("/", () => "Xin chào từ một file duy nhất");
+              app.Run();
+            </script>
+            <script type="text/x-code" data-lang="bash">
+              dotnet run hello.cs                  # chạy ngay (để thử nhanh một ý tưởng)
+              dotnet project convert hello.cs      # đổi thành project đầy đủ (để phát triển tiếp)
+            </script>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 03 C# basics ============ -->
+      <section class="section" id="csharp">
+        <div class="section-head"><span class="idx">03</span><h2>C# cơ bản cho dev Kotlin/Dart</h2></div>
+        <p class="section-intro">Chỉ ghi chỗ khác. <code>if</code>, <code>while</code>, <code>try</code> và class viết gần như Dart: có dấu <code>;</code>, kiểu đứng trước tên.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Null safety: ba ngôn ngữ cạnh nhau</h3>
+            <div class="cmp">
+              <script type="text/x-code" data-lang="cs">
+                string? name = FindName();
+
+                var len = name?.Length ?? 0;
+                // ! không kiểm tra gì cả
+                var sure = name!.Length;
+
+                if (name is not null)
+                    Console.WriteLine(name.Length);
+
+                name ??= "Khách";
+                var must = name
+                    ?? throw new Exception("thiếu");
+              </script>
+              <script type="text/x-code" data-lang="kotlin">
+                val name: String? = findName()
+
+                val len = name?.length ?: 0
+                // !! ném NPE ngay tại đây
+                val sure = name!!.length
+
+                if (name != null)
+                    println(name.length)
+
+                val shown = name ?: "Khách"
+                val must = name ?: error("thiếu tên")
+              </script>
+              <script type="text/x-code" data-lang="dart">
+                String? name = findName();
+
+                final len = name?.length ?? 0;
+                // ! ném lỗi ngay tại đây
+                final sure = name!.length;
+
+                if (name != null) {
+                  print(name.length);
+                }
+                name ??= 'Khách';
+                final must = name ??
+                    (throw Exception('thiếu'));
+              </script>
+            </div>
+            <div class="note"><strong>⚠️ Khác biệt lớn nhất:</strong> <code>string?</code> trong C# chỉ là chú thích cho compiler, sai thì <b>cảnh báo</b> chứ không báo lỗi, và runtime không kiểm tra. Dấu <code>!</code> cũng chỉ tắt cảnh báo; giá trị null vẫn đi tiếp rồi nổ ở chỗ khác. Bật <code>&lt;WarningsAsErrors&gt;nullable&lt;/WarningsAsErrors&gt;</code> (để compiler chặn như Kotlin).</div>
+          </article>
+
+          <article class="card">
+            <h3>Khai báo biến và hằng</h3>
+            <script type="text/x-code" data-lang="cs">
+              var total = 0;                        // tự suy kiểu, vẫn gán lại được
+              int count = 3;
+              Order order = new() { CustomerName = "An" };  // khỏi lặp lại tên kiểu
+              const int MaxItems = 100;             // hằng lúc compile
+
+              // số có hậu tố
+              long views = 5_000_000_000L;
+              decimal price = 19.90m;               // tiền: luôn dùng decimal
+              double ratio = 0.5;
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> C# không có <code>val</code>/<code>final</code> cho biến cục bộ. <code>readonly</code> chỉ dùng cho field, ý nghĩa như <code>val</code>. <code>const</code> chỉ nhận số, chuỗi, bool.</p>
+          </article>
+
+          <article class="card">
+            <h3>Kiểu số</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>C#</th><th>Kotlin</th><th>Dart</th><th>Dùng khi</th></tr></thead>
+              <tbody>
+                <tr><td><code>int</code></td><td><code>Int</code></td><td><code>int</code> (64-bit)</td><td>Đếm, id nhỏ</td></tr>
+                <tr><td><code>long</code></td><td><code>Long</code></td><td><code>int</code></td><td>Id lớn, tick</td></tr>
+                <tr><td><code>double</code></td><td><code>Double</code></td><td><code>double</code></td><td>Tọa độ, tỉ lệ</td></tr>
+                <tr><td><code>decimal</code></td><td><code>BigDecimal</code></td><td>package <code>decimal</code></td><td>Tiền</td></tr>
+                <tr><td><code>Guid</code></td><td><code>Uuid</code></td><td>package <code>uuid</code></td><td>Khóa sinh ở app</td></tr>
+              </tbody>
+            </table></div>
+            <script type="text/x-code" data-lang="cs">
+              var a = 7 / 2;                              // 3: chia nguyên như Kotlin
+              var b = 7 / 2.0;                            // 3.5
+
+              var ok = int.TryParse("42x", out var n);    // false, n = 0
+              var id = Guid.CreateVersion7();             // có thứ tự thời gian (để index không bị phân mảnh)
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Chuỗi</h3>
+            <script type="text/x-code" data-lang="cs">
+              var name = "An"; var price = 1234.5m;
+
+              var s1 = $"Chào {name}, giá {price:N0}";     // nội suy + định dạng
+              var s2 = @"C:\logs\app.txt";                 // không cần escape \
+
+              // raw string: viết JSON/SQL nguyên dạng
+              var json = $$"""
+                { "name": "{{name}}", "tags": ["a", "b"] }
+                """;
+
+              var empty = string.IsNullOrWhiteSpace(name); // ≈ isNullOrBlank()
+              var same = name.Equals("AN", StringComparison.OrdinalIgnoreCase);
+              var csv = string.Join(", ", ["a", "b"]);     // ≈ joinToString
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> <code>"$name ${a + b}"</code> ↔ <code>$"{name} {a + b}"</code>, dấu <code>$</code> nằm <b>trước</b> nháy. Nháy đơn chỉ dùng cho một ký tự <code>char</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>List, Dictionary, Set</h3>
+            <script type="text/x-code" data-lang="cs">
+              List<int> nums = [1, 2, 3];
+              int[] more = [0, .. nums, 4];               // .. = spread
+              HashSet<string> tags = ["api", "dotnet"];
+              var stock = new Dictionary<string, int> { ["bút"] = 10, ["vở"] = 5 };
+
+              nums.Add(4);
+              var last = nums[^1];                        // phần tử cuối
+              var mid = more[1..3];                       // cắt từ 1 tới trước 3
+
+              // đọc an toàn (để khỏi ném KeyNotFoundException)
+              var qty = stock.GetValueOrDefault("thước", 0);
+              if (stock.TryGetValue("bút", out var pens)) Console.WriteLine(pens);
+
+              foreach (var (key, value) in stock) Console.WriteLine($"{key}: {value}");
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> <code>stock["thước"]</code> <b>ném exception</b> khi không có key, trong khi Kotlin và Dart trả <code>null</code>.</div>
+          </article>
+
+          <article class="card">
+            <h3><code>List</code> luôn sửa được</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Kotlin</th><th>C#</th></tr></thead>
+              <tbody>
+                <tr><td><code>List&lt;T&gt;</code></td><td><code>IReadOnlyList&lt;T&gt;</code></td></tr>
+                <tr><td><code>MutableList&lt;T&gt;</code></td><td><code>List&lt;T&gt;</code></td></tr>
+                <tr><td><code>Map&lt;K, V&gt;</code></td><td><code>IReadOnlyDictionary&lt;K, V&gt;</code></td></tr>
+                <tr><td><code>MutableMap&lt;K, V&gt;</code></td><td><code>Dictionary&lt;K, V&gt;</code></td></tr>
+                <tr><td><code>Sequence&lt;T&gt;</code></td><td><code>IEnumerable&lt;T&gt;</code></td></tr>
+                <tr><td><code>persistentListOf()</code></td><td><code>ImmutableList&lt;T&gt;</code></td></tr>
+              </tbody>
+            </table></div>
+            <p>Quy ước: nhận vào <code>IEnumerable&lt;T&gt;</code> hoặc <code>IReadOnlyList&lt;T&gt;</code>, trả ra <code>IReadOnlyList&lt;T&gt;</code> hoặc <code>List&lt;T&gt;</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>Hàm, lambda, tuple</h3>
+            <script type="text/x-code" data-lang="cs">
+              // tham số mặc định + gọi theo tên, dấu : thay cho =
+              decimal Discount(decimal price, int percent = 10) => price * (100 - percent) / 100;
+              var d = Discount(200, percent: 20);
+
+              // lambda dùng =>  ·  Func có trả về, Action thì không
+              Func<int, int, int> add = (a, b) => a + b;
+              Action<string> log = msg => Console.WriteLine(msg);
+              log($"{add(1, 2)}");
+
+              // tuple có tên, tách ra ngay
+              (int Min, int Max) Range(int[] xs) => (xs.Min(), xs.Max());
+              var (min, max) = Range([3, 9, 1]);
+
+              int Sum(params int[] xs) => xs.Sum();       // ≈ vararg
+              var sum = Sum(1, 2, 3);
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> <code>(Int, Int) -&gt; Int</code> ↔ <code>Func&lt;int, int, int&gt;</code> (kiểu trả về đứng cuối). C# không có <code>it</code>, phải đặt tên tham số. Lambda không đặt được ra ngoài dấu ngoặc.</p>
+          </article>
+
+          <article class="card">
+            <h3><code>switch</code> expression và pattern matching</h3>
+            <script type="text/x-code" data-lang="cs">
+              string Describe(Order o) => o switch
+              {
+                  { Status: OrderStatus.Cancelled }          => "đã hủy",
+                  { Total: > 1_000_000 }                     => "đơn lớn",
+                  { Total: >= 100_000 and <= 1_000_000 }     => "đơn thường",
+                  { Items: [] }                              => "đơn rỗng",
+                  { Items: [var only] }                      => $"một món: {only.ProductName}",
+                  { CustomerName: var n } when n.Length > 50 => "tên dài",
+                  _                                          => "khác",      // ≈ else
+              };
+
+              object input = 42;
+              if (input is int number and > 0) Console.WriteLine(number + 1);   // smart cast
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> ≈ <code>when</code> (Kotlin) và <code>switch</code> expression của Dart 3. Thiếu nhánh thì C# chỉ cảnh báo, rồi ném <code>SwitchExpressionException</code> lúc chạy.</p>
+          </article>
+
+          <article class="card">
+            <h3>Thói quen Kotlin/Dart không có sẵn trong C#</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Quen tay</th><th>Trong C#</th></tr></thead>
+              <tbody>
+                <tr><td><code>x?.let { f(it) }</code></td><td><code>if (x is { } v) f(v);</code> hoặc <code>x is null ? null : f(x)</code></td></tr>
+                <tr><td><code>Obj().apply { a = 1 }</code>, cascade <code>..a = 1</code></td><td><code>new Obj { A = 1 }</code></td></tr>
+                <tr><td><code>val r = if (c) a else b</code></td><td><code>var r = c ? a : b;</code></td></tr>
+                <tr><td><code>val r = try { … }</code></td><td>Khai báo trước rồi gán trong <code>try</code>, hoặc tách hàm</td></tr>
+                <tr><td><code>by lazy { … }</code>, <code>late final</code></td><td><code>Lazy&lt;T&gt;</code></td></tr>
+                <tr><td><code>object Config</code></td><td><code>static class</code>, hoặc đăng ký singleton trong DI</td></tr>
+                <tr><td><code>companion object</code></td><td>Thành viên <code>static</code></td></tr>
+                <tr><td>Hàm top-level</td><td>Method <code>static</code> trong <code>static class</code></td></tr>
+                <tr><td><code>typealias</code></td><td><code>using Point = (int X, int Y);</code> ở đầu file</td></tr>
+                <tr><td><code>1..10</code>, <code>repeat(3)</code></td><td><code>Enumerable.Range(1, 10)</code>, vòng <code>for</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 04 Types ============ -->
+      <section class="section" id="types">
+        <div class="section-head"><span class="idx">04</span><h2>Class, record, interface, generics</h2></div>
+        <p class="section-intro">Phần lớn code backend chỉ cần hai loại: <code>record</code> cho dữ liệu đi qua lại và <code>class</code> cho service, entity.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3><code>record</code> ↔ <code>data class</code></h3>
+            <div class="cmp">
+              <script type="text/x-code" data-lang="cs">
+                public record User(
+                    int Id,
+                    string Name,
+                    string Role = "user");
+
+                var a = new User(1, "An");
+                var b = a with { Role = "admin" };
+
+                var same = a == new User(1, "An"); // true
+                Console.WriteLine(b);
+                // User { Id = 1, Name = An, Role = admin }
+
+                var (id, name, _) = b;
+              </script>
+              <script type="text/x-code" data-lang="kotlin">
+                data class User(
+                    val id: Int,
+                    val name: String,
+                    val role: String = "user")
+
+                val a = User(1, "An")
+                val b = a.copy(role = "admin")
+
+                println(a == User(1, "An")) // true
+                println(b)
+                // User(id=1, name=An, role=admin)
+
+                val (id, name, _) = b
+              </script>
+              <script type="text/x-code" data-lang="dart">
+                @freezed
+                abstract class User with _$User {
+                  const factory User(
+                    int id,
+                    String name, {
+                    @Default('user') String role,
+                  }) = _User;
+                }
+
+                final a = User(1, 'An');
+                final b = a.copyWith(role: 'admin');
+                print(a == User(1, 'An')); // true
+              </script>
+            </div>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> <code>record</code> so sánh từng property, nhưng property kiểu <code>List&lt;T&gt;</code> vẫn so theo reference. Hai record có list giống hệt nhau sẽ <b>không</b> bằng nhau (Kotlin thì bằng). Copy bằng <code>with</code> cũng là copy nông.</div>
+          </article>
+
+          <article class="card">
+            <h3>Class và property</h3>
+            <script type="text/x-code" data-lang="cs">
+              public class Product
+              {
+                  public int Id { get; set; }                  // ≈ var
+                  public required string Name { get; init; }   // bắt buộc gán khi tạo, sau đó khóa
+                  public string? Note { get; set; }
+                  public decimal Price
+                  {
+                      get;
+                      set => field = value >= 0 ? value        // field = biến ẩn phía sau (C# 14)
+                          : throw new ArgumentOutOfRangeException(nameof(value));
+                  }
+                  public bool IsFree => Price == 0;            // tính lại mỗi lần đọc
+              }
+
+              var p = new Product { Name = "Bút", Price = 5_000m };
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> <code>get; init;</code> ≈ <code>val</code>, <code>get; set;</code> ≈ <code>var</code>. <code>required</code> giống <code>required</code> trong constructor có tên của Dart. Từ <code>field</code> dùng y như trong setter Kotlin.</p>
+          </article>
+
+          <article class="card">
+            <h3>Primary constructor</h3>
+            <p>Cách ngắn nhất để nhận dependency trong service.</p>
+            <script type="text/x-code" data-lang="cs">
+              public class OrderService(AppDbContext db, ILogger<OrderService> logger)
+              {
+                  public async Task<int> CountAsync(CancellationToken ct)
+                  {
+                      logger.LogInformation("Đang đếm đơn");
+                      return await db.Orders.CountAsync(ct);
+                  }
+              }
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Với <code>class</code>, tham số ở đây <b>không</b> thành property công khai và vẫn gán lại được. Chỉ <code>record</code> mới tự sinh property như <code>class A(val x: Int)</code> của Kotlin.</div>
+          </article>
+
+          <article class="card">
+            <h3>Chọn <code>record</code>, <code>class</code> hay <code>struct</code></h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Kiểu</th><th>So sánh</th><th>Dùng cho</th></tr></thead>
+              <tbody>
+                <tr><td><code>record</code></td><td>Theo giá trị</td><td>DTO, request/response, kết quả trả về</td></tr>
+                <tr><td><code>class</code></td><td>Theo reference</td><td>Service, entity EF Core, thứ có danh tính</td></tr>
+                <tr><td><code>readonly record struct</code></td><td>Theo giá trị, không tốn heap</td><td>Value nhỏ: <code>Money</code>, <code>OrderId</code> (≈ <code>value class</code>)</td></tr>
+                <tr><td><code>struct</code></td><td>Theo giá trị, <b>bị copy khi gán</b></td><td>Hiếm khi cần trong backend</td></tr>
+              </tbody>
+            </table></div>
+            <script type="text/x-code" data-lang="cs">
+              // kiểu riêng cho từng loại id (để compiler chặn việc truyền nhầm)
+              public readonly record struct OrderId(int Value);
+              public readonly record struct UserId(int Value);
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Interface và kế thừa</h3>
+            <script type="text/x-code" data-lang="cs">
+              public interface IPaymentGateway
+              {
+                  Task<bool> ChargeAsync(decimal amount, CancellationToken ct);
+              }
+
+              // một dấu : cho cả extends lẫn implements
+              public sealed class MomoGateway(HttpClient http) : IPaymentGateway
+              {
+                  public async Task<bool> ChargeAsync(decimal amount, CancellationToken ct)
+                  {
+                      var res = await http.PostAsJsonAsync("/charge", new { amount }, ct);
+                      return res.IsSuccessStatusCode;
+                  }
+              }
+
+              public abstract class Shape
+              {
+                  public abstract double Area();
+                  public virtual string Label() => "hình";   // virtual mới override được
+              }
+              public class Square(double side) : Shape
+              {
+                  public override double Area() => side * side;
+                  public override string Label() => $"vuông, {base.Label()}";
+              }
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Class C# mặc định <b>mở</b> cho kế thừa, ngược với Kotlin; thêm <code>sealed</code> (để khóa). Lưu ý: <code>sealed</code> của C# nghĩa là <code>final</code>, không phải <code>sealed</code> của Kotlin.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Sealed class kiểu Kotlin: cách viết cho từng phiên bản</h3>
+            <div class="cmp">
+              <script type="text/x-code" data-lang="cs" data-file="C# 14 trở xuống">
+                public abstract record PayResult
+                {
+                    public sealed record Paid(string TxId) : PayResult;
+                    public sealed record Declined(string Reason) : PayResult;
+                }
+
+                string Text(PayResult r) => r switch
+                {
+                    PayResult.Paid p     => $"Mã {p.TxId}",
+                    PayResult.Declined d => d.Reason,
+                    // compiler không biết đã đủ nhánh
+                    _ => throw new UnreachableException(),
+                };
+              </script>
+              <script type="text/x-code" data-lang="cs" data-file="C# 15 · .NET 11">
+                public closed record PayResult;
+                public sealed record Paid(string TxId) : PayResult;
+                public sealed record Declined(string Reason) : PayResult;
+
+                string Text(PayResult r) => r switch
+                {
+                    Paid p     => $"Mã {p.TxId}",
+                    Declined d => d.Reason,
+                    // đủ nhánh, không cần _
+                };
+              </script>
+              <script type="text/x-code" data-lang="kotlin">
+                sealed interface PayResult
+                data class Paid(val txId: String) : PayResult
+                data class Declined(val reason: String) : PayResult
+
+                fun text(r: PayResult) = when (r) {
+                    is Paid     -> "Mã ${r.txId}"
+                    is Declined -> r.reason
+                }
+              </script>
+            </div>
+            <p>C# 15 còn có <code>union</code> để gom các kiểu <b>không liên quan gì nhau</b>, điều mà sealed class không làm được:</p>
+            <script type="text/x-code" data-lang="cs" data-file="C# 15 · .NET 11">
+              public record Card(string Number);
+              public record Cash(decimal Amount);
+
+              public union Payment(Card, Cash);
+
+              Payment pay = new Cash(50_000m);          // tự chuyển kiểu
+              var label = pay switch
+              {
+                  Card c => $"thẻ {c.Number[^4..]}",
+                  Cash m => $"tiền mặt {m.Amount:N0}",
+              };
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Enum</h3>
+            <script type="text/x-code" data-lang="cs">
+              public enum OrderStatus { Pending, Paid, Shipped, Cancelled }
+
+              var ok = Enum.TryParse<OrderStatus>("paid", ignoreCase: true, out var status);
+              var all = Enum.GetValues<OrderStatus>();
+
+              public static class OrderStatusExtensions
+              {
+                  public static bool IsFinal(this OrderStatus s) =>
+                      s is OrderStatus.Shipped or OrderStatus.Cancelled;
+              }
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Enum C# chỉ là số nguyên có tên: không có field hay method như Kotlin/Dart, và <code>(OrderStatus)99</code> vẫn hợp lệ. Thêm hành vi bằng extension method, lưu database bằng chuỗi (mục 14).</div>
+          </article>
+
+          <article class="card">
+            <h3>Extension method và extension member</h3>
+            <script type="text/x-code" data-lang="cs">
+              // cách phổ biến: static method có this ở tham số đầu
+              public static class StringExtensions
+              {
+                  public static string Truncate(this string s, int max) =>
+                      s.Length <= max ? s : s[..max] + "…";
+              }
+
+              // C# 14: khối extension, thêm được cả property
+              public static class OrderExtensions
+              {
+                  extension(Order order)
+                  {
+                      public bool IsEmpty => order.Items.Count == 0;
+                      public decimal TotalWithVat(decimal rate = 0.1m) => order.Total * (1 + rate);
+                  }
+              }
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> ≈ <code>fun String.truncate(max: Int)</code> và <code>extension on Order { … }</code>. Phải <code>using</code> namespace chứa extension thì mới thấy.</p>
+          </article>
+
+          <article class="card">
+            <h3>Generics</h3>
+            <script type="text/x-code" data-lang="cs">
+              public record Page<T>(IReadOnlyList<T> Items, int Total);
+
+              // where = ràng buộc kiểu
+              public class Repository<T>(AppDbContext db) where T : class
+              {
+                  public ValueTask<T?> FindAsync(int id) => db.Set<T>().FindAsync(id);
+              }
+
+              // kiểu còn nguyên lúc chạy: hỏi typeof(T) thoải mái
+              static string NameOf<T>() => typeof(T).Name;
+              Console.WriteLine(NameOf<List<int>>());     // List`1
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Generic C# giữ kiểu lúc runtime như Dart, nên không cần <code>inline</code> + <code>reified</code>. <code>out T</code>/<code>in T</code> có như Kotlin, chỉ dùng được ở interface và delegate.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 05 LINQ ============ -->
+      <section class="section" id="linq">
+        <div class="section-head"><span class="idx">05</span><h2>LINQ: thao tác với collection</h2></div>
+        <p class="section-intro">Bộ hàm xử lý list của C#. Điểm đặc biệt: cùng cú pháp đó, EF Core dịch được thành SQL (mục 14).</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Từ điển Kotlin / Dart → LINQ</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Kotlin</th><th>Dart</th><th>LINQ</th></tr></thead>
+              <tbody>
+                <tr><td><code>map</code></td><td><code>map</code></td><td><code>Select</code></td></tr>
+                <tr><td><code>filter</code></td><td><code>where</code></td><td><code>Where</code></td></tr>
+                <tr><td><code>flatMap</code></td><td><code>expand</code></td><td><code>SelectMany</code></td></tr>
+                <tr><td><code>filterIsInstance&lt;T&gt;()</code></td><td><code>whereType&lt;T&gt;()</code></td><td><code>OfType&lt;T&gt;()</code></td></tr>
+                <tr><td><code>first { }</code> / <code>firstOrNull { }</code></td><td><code>firstWhere</code> / <code>firstWhereOrNull</code></td><td><code>First()</code> / <code>FirstOrDefault()</code></td></tr>
+                <tr><td><code>single { }</code></td><td><code>singleWhere</code></td><td><code>Single()</code> (ném lỗi nếu có 0 hoặc trên 1)</td></tr>
+                <tr><td><code>any</code>, <code>all</code>, <code>none</code></td><td><code>any</code>, <code>every</code></td><td><code>Any</code>, <code>All</code>, <code>!Any</code></td></tr>
+                <tr><td><code>sortedBy</code>, <code>sortedByDescending</code></td><td><code>sortedBy</code> (collection)</td><td><code>OrderBy</code>, <code>OrderByDescending</code>, tiếp theo là <code>ThenBy</code></td></tr>
+                <tr><td><code>groupBy</code></td><td><code>groupBy</code> (collection)</td><td><code>GroupBy</code> (từng nhóm có <code>.Key</code>)</td></tr>
+                <tr><td><code>associateBy</code></td><td><code>{for (e in l) e.id: e}</code></td><td><code>ToDictionary(x =&gt; x.Id)</code></td></tr>
+                <tr><td><code>sumOf</code>, <code>maxOf</code>, <code>count</code></td><td><code>fold</code></td><td><code>Sum</code>, <code>Max</code>, <code>Count</code></td></tr>
+                <tr><td><code>maxByOrNull</code></td><td><code>maxBy</code> (collection)</td><td><code>MaxBy</code></td></tr>
+                <tr><td><code>fold</code>, <code>reduce</code></td><td><code>fold</code>, <code>reduce</code></td><td><code>Aggregate</code></td></tr>
+                <tr><td><code>take</code>, <code>drop</code></td><td><code>take</code>, <code>skip</code></td><td><code>Take</code>, <code>Skip</code></td></tr>
+                <tr><td><code>distinctBy</code></td><td><code>toSet()</code></td><td><code>DistinctBy</code>, <code>Distinct</code></td></tr>
+                <tr><td><code>chunked(100)</code></td><td><code>slices(100)</code></td><td><code>Chunk(100)</code></td></tr>
+                <tr><td><code>zip</code>, <code>withIndex</code></td><td><code>indexed</code></td><td><code>Zip</code>, <code>Index()</code></td></tr>
+                <tr><td><code>toList()</code></td><td><code>toList()</code></td><td><code>ToList()</code>, <code>ToArray()</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Chuỗi LINQ hay gặp</h3>
+            <script type="text/x-code" data-lang="cs">
+              // top 3 khách mua nhiều nhất
+              var top = orders
+                  .Where(o => o.Status == OrderStatus.Paid)
+                  .GroupBy(o => o.CustomerName)
+                  .Select(g => new { Customer = g.Key, Total = g.Sum(o => o.Total) })
+                  .OrderByDescending(x => x.Total)
+                  .Take(3)
+                  .ToList();
+
+              // tra nhanh theo id (để khỏi quét cả list trong vòng lặp)
+              var byId = orders.ToDictionary(o => o.Id);
+
+              var names = orders.SelectMany(o => o.Items).Select(i => i.ProductName).Distinct();
+            </script>
+            <p><code>new { … }</code> là kiểu ẩn danh, chỉ dùng trong nội bộ hàm. Muốn trả ra ngoài thì khai báo <code>record</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>LINQ chạy trễ (deferred)</h3>
+            <p><code>Where</code>, <code>Select</code> chỉ <b>ghi lại công thức</b>. Mỗi lần duyệt là chạy lại từ đầu.</p>
+            <script type="text/x-code" data-lang="cs">
+              var calls = 0;
+              var query = new[] { 1, 2, 3 }.Select(x => { calls++; return x * 2; });
+              Console.WriteLine(calls);       // 0: chưa chạy gì
+
+              var sum = query.Sum();
+              var max = query.Max();
+              Console.WriteLine(calls);       // 6: chạy hai lần
+
+              var list = query.ToList();      // chốt kết quả (để những lần sau không tính lại)
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Giống <code>Sequence</code> của Kotlin và <code>Iterable</code> của Dart. Khác <code>List.map</code> của Kotlin, vốn chạy ngay.</p>
+          </article>
+
+          <article class="card wide">
+            <h3><code>IEnumerable</code> hay <code>IQueryable</code></h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th></th><th><code>IEnumerable&lt;T&gt;</code></th><th><code>IQueryable&lt;T&gt;</code></th></tr></thead>
+              <tbody>
+                <tr><td>Chạy ở đâu</td><td>Trong RAM của server</td><td>Trong database, dịch thành SQL</td></tr>
+                <tr><td>Lấy từ đâu</td><td><code>List</code>, mảng, <code>yield return</code></td><td><code>db.Orders</code></td></tr>
+                <tr><td>Lambda</td><td>Gọi hàm nào cũng được</td><td>Chỉ thứ EF Core dịch được</td></tr>
+              </tbody>
+            </table></div>
+            <script type="text/x-code" data-lang="cs">
+              // ❌ ToList quá sớm: kéo cả bảng về rồi mới lọc trong RAM
+              var bad = db.Orders.ToList().Where(o => o.Total > 1_000_000).Take(20);
+
+              // ✅ lọc và cắt trước, gọi ToListAsync cuối cùng (để database làm phần nặng)
+              var good = await db.Orders.Where(o => o.Total > 1_000_000).Take(20).ToListAsync(ct);
+            </script>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 06 Async ============ -->
+      <section class="section" id="async">
+        <div class="section-head"><span class="idx">06</span><h2>Async, song song, hủy tác vụ</h2></div>
+        <p class="section-intro">Cú pháp giống Dart, cách chạy giống coroutine: <code>await</code> trả thread về pool, xong việc thì chạy tiếp trên một thread bất kỳ.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3><code>Task</code> ↔ <code>suspend</code> ↔ <code>Future</code></h3>
+            <div class="cmp">
+              <script type="text/x-code" data-lang="cs">
+                public async Task<OrderDto?> GetAsync(
+                    int id, CancellationToken ct)
+                {
+                    var order = await db.Orders.FindAsync([id], ct);
+                    if (order is null) return null;
+
+                    var status = await shipping
+                        .GetStatusAsync(id, ct);
+                    return new OrderDto(
+                        order.Id, order.Total, status);
+                }
+              </script>
+              <script type="text/x-code" data-lang="kotlin">
+                suspend fun get(id: Int): OrderDto? {
+                    val order = orderDao.find(id) ?: return null
+
+                    val status = shipping.getStatus(id)
+                    return OrderDto(order.id, order.total, status)
+                }
+              </script>
+              <script type="text/x-code" data-lang="dart">
+                Future<OrderDto?> get(int id) async {
+                  final order = await orderDao.find(id);
+                  if (order == null) return null;
+
+                  final status = await shipping.getStatus(id);
+                  return OrderDto(order.id, order.total, status);
+                }
+              </script>
+            </div>
+            <p><code>Task&lt;T&gt;</code> = <code>Future&lt;T&gt;</code>, <code>Task</code> = <code>Future&lt;void&gt;</code>. Quên <code>await</code> thì việc vẫn chạy nhưng lỗi bị nuốt mất, giống Dart.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Vì sao server cần <code>await</code></h3>
+            <p>Server không có UI để đơ. Thứ bị cạn là <b>thread</b>: thread đứng chờ database thì không nhận được request khác.</p>
+            <figure class="vz" data-viz="d-threads"><figcaption>8 request cùng tới, server có rất ít thread</figcaption></figure>
+            <script type="text/x-code" data-lang="cs">
+              // ❌ .Result / .Wait() giữ thread đứng chờ → nhiều request cùng lúc là nghẽn cả server
+              var a = service.GetAsync(1, ct).Result;
+
+              // ✅ await từ endpoint xuống tới database, không đứt đoạn
+              var b = await service.GetAsync(1, ct);
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Chạy song song</h3>
+            <script type="text/x-code" data-lang="cs">
+              // khởi động cả hai trước, chờ sau (để tổng thời gian = việc lâu nhất)
+              var userTask = users.GetAsync(id, ct);
+              var ratesTask = rates.GetAsync(ct);
+              await Task.WhenAll(userTask, ratesTask);
+              var user = await userTask;
+              var rate = await ratesTask;
+
+              // gọi nhiều nhưng giới hạn 5 việc một lúc (để không dội sập service bên kia)
+              await Parallel.ForEachAsync(ids,
+                  new ParallelOptions { MaxDegreeOfParallelism = 5, CancellationToken = ct },
+                  async (i, token) => await users.SyncAsync(i, token));
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Đừng <code>WhenAll</code> hai truy vấn trên <b>cùng một</b> <code>DbContext</code>: nó không thread-safe và sẽ ném lỗi.</div>
+          </article>
+
+          <article class="card">
+            <h3><code>CancellationToken</code></h3>
+            <p>Khi client đóng tab, ASP.NET Core báo hủy qua token. Truyền nó xuống mọi lời gọi async (để database ngừng chạy câu query không ai cần nữa).</p>
+            <script type="text/x-code" data-lang="cs">
+              // khai báo ct là framework tự truyền vào
+              app.MapGet("/report", async (ReportService svc, CancellationToken ct) =>
+                  await svc.BuildAsync(ct));
+
+              // tự đặt thời hạn ≈ withTimeout(5.seconds)
+              using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+              cts.CancelAfter(TimeSpan.FromSeconds(5));
+              await slow.RunAsync(cts.Token);
+
+              // trong vòng lặp nặng CPU: tự kiểm tra ≈ ensureActive()
+              ct.ThrowIfCancellationRequested();
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Coroutine hủy theo scope, tự lan xuống con. C# không có structured concurrency: <b>không truyền token thì không hủy</b>. Dart: gần nhất là <code>CancelToken</code> của dio.</p>
+          </article>
+
+          <article class="card">
+            <h3><code>IAsyncEnumerable</code> ↔ <code>Flow</code>, <code>Stream</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              // ≈ flow { emit(x) } / async* { yield x; }
+              async IAsyncEnumerable<int> CountDown([EnumeratorCancellation] CancellationToken ct = default)
+              {
+                  for (var i = 3; i > 0; i--)
+                  {
+                      await Task.Delay(1000, ct);
+                      yield return i;
+                  }
+              }
+
+              // ≈ collect { } / await for
+              await foreach (var n in CountDown(ct)) Console.WriteLine(n);
+
+              // đọc bảng lớn từng dòng (để không nạp cả bảng vào RAM)
+              await foreach (var o in db.Orders.AsNoTracking().AsAsyncEnumerable().WithCancellation(ct))
+                  await export.WriteAsync(o, ct);
+            </script>
+            <p>Không có bản tương đương <code>StateFlow</code> hay <code>BehaviorSubject</code>; server ít khi cần.</p>
+          </article>
+
+          <article class="card">
+            <h3>Dữ liệu dùng chung giữa các thread</h3>
+            <script type="text/x-code" data-lang="cs">
+              public class HitCounter
+              {
+                  private readonly Lock _gate = new();
+                  private readonly SemaphoreSlim _mutex = new(1, 1);
+                  private readonly ConcurrentDictionary<string, int> _hits = new();
+                  private DateTimeOffset _last;
+
+                  public void Touch()
+                  {
+                      lock (_gate) { _last = DateTimeOffset.UtcNow; }      // đoạn ngắn, không await
+                  }
+
+                  public void Hit(string path) =>
+                      _hits.AddOrUpdate(path, 1, (_, old) => old + 1);
+
+                  public async Task FlushAsync(CancellationToken ct)
+                  {
+                      await _mutex.WaitAsync(ct);                          // cần await bên trong → dùng cái này
+                      try { await File.WriteAllTextAsync("hits.json", JsonSerializer.Serialize(_hits), ct); }
+                      finally { _mutex.Release(); }                        // luôn nhả (để không khóa vĩnh viễn)
+                  }
+              }
+            </script>
+            <p class="eq"><b>🎯 Kotlin:</b> <code>SemaphoreSlim(1, 1)</code> ≈ <code>Mutex</code>, <code>lock</code> ≈ <code>synchronized</code>. Không <code>await</code> được bên trong <code>lock</code>, compiler sẽ chặn.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Bảng đối chiếu coroutine / Future → Task</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Kotlin</th><th>Dart</th><th>C#</th></tr></thead>
+              <tbody>
+                <tr><td><code>async { }</code> + <code>awaitAll()</code></td><td><code>Future.wait</code></td><td><code>Task.WhenAll</code></td></tr>
+                <tr><td><code>select { }</code></td><td><code>Future.any</code></td><td><code>Task.WhenAny</code></td></tr>
+                <tr><td><code>launch { }</code> trong scope dài hạn</td><td><code>unawaited(f())</code></td><td>Không bắn rồi bỏ; đưa vào hàng đợi (mục 16)</td></tr>
+                <tr><td><code>withContext(Dispatchers.IO)</code></td><td></td><td>Không cần, I/O đã async sẵn</td></tr>
+                <tr><td><code>withContext(Dispatchers.Default)</code></td><td><code>Isolate.run</code></td><td><code>Task.Run</code>; trong API hiếm khi có lợi</td></tr>
+                <tr><td><code>delay(500)</code></td><td><code>Future.delayed</code></td><td><code>Task.Delay(500, ct)</code></td></tr>
+                <tr><td><code>withTimeout(5.seconds)</code></td><td><code>.timeout()</code></td><td><code>task.WaitAsync(TimeSpan.FromSeconds(5), ct)</code></td></tr>
+                <tr><td><code>runBlocking</code></td><td></td><td><code>.GetAwaiter().GetResult()</code>, tránh dùng</td></tr>
+                <tr><td><code>Channel</code></td><td><code>StreamController</code></td><td><code>Channel&lt;T&gt;</code></td></tr>
+                <tr><td><code>CancellationException</code></td><td></td><td><code>OperationCanceledException</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 07 Errors ============ -->
+      <section class="section" id="errors">
+        <div class="section-head"><span class="idx">07</span><h2>Lỗi và giải phóng tài nguyên</h2></div>
+        <p class="section-intro">Không có checked exception, giống Kotlin và Dart. Cách biến exception thành mã HTTP nằm ở mục 10.</p>
+        <div class="grid">
+          <article class="card">
+            <h3><code>try</code> / <code>catch</code> / <code>when</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              public class OutOfStockException(int productId)
+                  : Exception($"Sản phẩm {productId} đã hết hàng")
+              {
+                  public int ProductId { get; } = productId;
+              }
+
+              public class CheckoutService(IPaymentGateway pay, ILogger<CheckoutService> logger)
+              {
+                  public async Task RunAsync(Order order, CancellationToken ct)
+                  {
+                      ArgumentNullException.ThrowIfNull(order);     // chặn sớm ≈ requireNotNull
+                      try
+                      {
+                          await pay.ChargeAsync(order.Total, ct);
+                      }
+                      catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+                      {
+                          logger.LogWarning(ex, "Đơn {OrderId} đã trả tiền rồi", order.Id);
+                      }
+                      catch (Exception ex)
+                      {
+                          logger.LogError(ex, "Thanh toán đơn {OrderId} lỗi", order.Id);
+                          throw;                                    // giữ stack trace gốc
+                      }
+                  }
+              }
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Viết <code>throw;</code>, đừng viết <code>throw ex;</code>. Bản sau xóa stack trace cũ nên không biết lỗi bắt đầu từ đâu. Tương đương <code>rethrow</code> của Dart.</div>
+          </article>
+
+          <article class="card">
+            <h3><code>using</code> ↔ <code>use { }</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              // tự gọi Dispose khi ra khỏi khối { } chứa nó, kể cả khi có lỗi
+              using var reader = new StreamReader("data.csv");
+              var header = await reader.ReadLineAsync(ct);
+
+              // tài nguyên đóng kiểu async (kết nối, transaction)
+              await using var tx = await db.Database.BeginTransactionAsync(ct);
+              await tx.CommitAsync(ct);
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> ≈ <code>reader.use { }</code> của Kotlin, khỏi thụt lề. Dart không có, phải tự <code>close()</code> trong <code>finally</code>.</p>
+            <p><b>Khi nào phải viết <code>using</code>:</b> khi chính bạn <code>new</code> hoặc mở nó. Thứ do DI đưa vào (<code>DbContext</code>, <code>HttpClient</code>) thì container tự dọn.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Exception hay kiểu Result</h3>
+            <p>Lỗi nghiệp vụ dự đoán được (hết hàng, sai trạng thái) nên là giá trị trả về; sự cố thật (mất kết nối) mới là exception. .NET không có sẵn <code>Result</code>, tự viết vài dòng là đủ.</p>
+            <script type="text/x-code" data-lang="cs">
+              public abstract record CancelResult
+              {
+                  public sealed record Ok(decimal Refund) : CancelResult;
+                  public sealed record NotFound : CancelResult;
+                  public sealed record AlreadyShipped : CancelResult;
+              }
+
+              app.MapPost("/orders/{id:int}/cancel", async (int id, CancelService svc, CancellationToken ct) =>
+                  await svc.CancelAsync(id, ct) switch
+                  {
+                      CancelResult.Ok ok          => Results.Ok(new { ok.Refund }),
+                      CancelResult.NotFound       => Results.NotFound(),
+                      CancelResult.AlreadyShipped => Results.Problem("Đơn đã giao, không hủy được", statusCode: 409),
+                      _                           => throw new UnreachableException(),
+                  });
+            </script>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 08 Minimal API ============ -->
+      <section class="section" id="minimal-api">
+        <div class="section-head"><span class="idx">08</span><h2>Minimal API</h2></div>
+        <p class="section-intro">Cách viết endpoint mặc định của project mới. Mỗi endpoint là một lambda, rất gần routing của Ktor hay shelf.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3><code>Program.cs</code> đọc từ trên xuống</h3>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              var builder = WebApplication.CreateBuilder(args);
+
+              // ── 1. ĐĂNG KÝ SERVICE (để DI biết cách tạo từng thứ) ─────────────
+              builder.Services.AddDbContext<AppDbContext>(o =>
+                  o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+              builder.Services.AddScoped<OrderService>();
+              builder.Services.AddOpenApi();           // sinh tài liệu OpenAPI
+              builder.Services.AddValidation();        // tự validate request (.NET 10+)
+              builder.Services.AddProblemDetails();    // lỗi trả về cùng một dạng JSON
+
+              var app = builder.Build();               // từ đây không đăng ký thêm được nữa
+
+              // ── 2. MIDDLEWARE (thứ tự quan trọng, xem mục 10) ─────────────────
+              app.UseExceptionHandler();
+              if (app.Environment.IsDevelopment()) app.MapOpenApi();   // /openapi/v1.json
+              app.UseHttpsRedirection();
+
+              // ── 3. ENDPOINT ───────────────────────────────────────────────────
+              app.MapGet("/orders/{id:int}", async (int id, OrderService svc, CancellationToken ct) =>
+                  await svc.GetAsync(id, ct) is { } order
+                      ? Results.Ok(order)
+                      : Results.NotFound());
+
+              app.Run();                               // chặn ở đây cho tới khi tắt server
+            </script>
+            <p class="eq"><b>🎯 Ktor / Flutter:</b> Phần 1 ≈ khai báo module Koin hoặc <code>get_it</code> trong <code>main()</code>. Phần 2 ≈ <code>install(Plugin)</code> của Ktor. Phần 3 ≈ khối <code>routing { get("/…") { } }</code>.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Tham số lấy từ đâu</h3>
+            <p>ASP.NET Core nhìn tên và kiểu tham số để tự lấy giá trị. Bấm vào từng phần để xem cặp tương ứng.</p>
+            <figure class="vz" data-viz="d-binding"><figcaption>Request HTTP được gắn vào tham số của handler</figcaption></figure>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Tham số</th><th>Lấy từ</th><th>Ép rõ bằng</th></tr></thead>
+              <tbody>
+                <tr><td>Trùng tên trong route <code>{id}</code></td><td>Đường dẫn</td><td><code>[FromRoute]</code></td></tr>
+                <tr><td>Kiểu đơn giản (<code>int</code>, <code>string</code>, enum, <code>DateOnly</code>)</td><td>Query string</td><td><code>[FromQuery]</code></td></tr>
+                <tr><td>Class, record (POST, PUT, PATCH)</td><td>Body JSON</td><td><code>[FromBody]</code></td></tr>
+                <tr><td>Kiểu đã đăng ký DI</td><td>Container</td><td><code>[FromServices]</code></td></tr>
+                <tr><td><code>CancellationToken</code>, <code>HttpContext</code>, <code>ClaimsPrincipal</code></td><td>Framework</td><td></td></tr>
+                <tr><td><code>IFormFile</code></td><td>Form upload</td><td><code>[FromForm]</code></td></tr>
+                <tr><td>Header</td><td>Phải ghi rõ</td><td><code>[FromHeader(Name = "X-Tenant")]</code></td></tr>
+              </tbody>
+            </table></div>
+            <script type="text/x-code" data-lang="cs">
+              // gom nhiều query param vào một record (để chữ ký handler không dài lê thê)
+              public record OrderFilter(string? Search, OrderStatus? Status, int Page = 1, int Size = 20);
+
+              // GET /orders?search=an&status=Paid&page=2
+              app.MapGet("/orders", ([AsParameters] OrderFilter f) => Results.Ok(f));
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Query param kiểu <code>int</code> mà client không gửi sẽ trả 400. Muốn không bắt buộc thì viết <code>int?</code> hoặc cho giá trị mặc định.</div>
+          </article>
+
+          <article class="card">
+            <h3>Trả kết quả: <code>TypedResults</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              // khai báo hết các kiểu trả về (để OpenAPI sinh đúng và compiler kiểm tra giúp)
+              app.MapGet("/products/{id:int}",
+                  async Task<Results<Ok<Product>, NotFound>> (int id, AppDbContext db, CancellationToken ct) =>
+                      await db.Products.FindAsync([id], ct) is { } p
+                          ? TypedResults.Ok(p)
+                          : TypedResults.NotFound());
+            </script>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Tình huống</th><th>Mã</th><th>Hàm</th></tr></thead>
+              <tbody>
+                <tr><td>Đọc, sửa xong có dữ liệu</td><td>200</td><td><code>Ok(x)</code></td></tr>
+                <tr><td>Tạo mới</td><td>201</td><td><code>Created($"/orders/{id}", x)</code></td></tr>
+                <tr><td>Đã nhận, xử lý sau</td><td>202</td><td><code>Accepted(url)</code></td></tr>
+                <tr><td>Xóa, sửa không trả gì</td><td>204</td><td><code>NoContent()</code></td></tr>
+                <tr><td>Dữ liệu sai</td><td>400</td><td><code>ValidationProblem(errors)</code></td></tr>
+                <tr><td>Chưa đăng nhập / không đủ quyền</td><td>401 / 403</td><td><code>Unauthorized()</code> / <code>Forbid()</code></td></tr>
+                <tr><td>Không có</td><td>404</td><td><code>NotFound()</code></td></tr>
+                <tr><td>Xung đột trạng thái</td><td>409</td><td><code>Conflict(x)</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Gom endpoint bằng <code>MapGroup</code></h3>
+            <p>Mỗi tính năng một file (để <code>Program.cs</code> không phình ra).</p>
+            <script type="text/x-code" data-lang="cs" data-file="Features/Orders/OrderEndpoints.cs">
+              public static class OrderEndpoints
+              {
+                  public static IEndpointRouteBuilder MapOrders(this IEndpointRouteBuilder app)
+                  {
+                      var group = app.MapGroup("/api/orders")
+                          .WithTags("Orders")          // nhóm trong tài liệu OpenAPI
+                          .RequireAuthorization();     // áp cho mọi endpoint bên trong
+
+                      group.MapGet("/", List);
+                      group.MapGet("/{id:int}", Get).WithName("GetOrder");
+                      group.MapPost("/", Create);
+                      return app;
+                  }
+
+                  private static async Task<Ok<List<Order>>> List(AppDbContext db, CancellationToken ct) =>
+                      TypedResults.Ok(await db.Orders.AsNoTracking().ToListAsync(ct));
+
+                  private static async Task<Results<Ok<Order>, NotFound>> Get(
+                      int id, AppDbContext db, CancellationToken ct) =>
+                      await db.Orders.FindAsync([id], ct) is { } o ? TypedResults.Ok(o) : TypedResults.NotFound();
+
+                  private static async Task<CreatedAtRoute<Order>> Create(
+                      Order order, AppDbContext db, CancellationToken ct)
+                  {
+                      db.Orders.Add(order);
+                      await db.SaveChangesAsync(ct);
+                      return TypedResults.CreatedAtRoute(order, "GetOrder", new { id = order.Id });
+                  }
+              }
+              // Program.cs:  app.MapOrders();
+            </script>
+            <p>Ví dụ nhận thẳng <code>Order</code> cho gọn. Code thật nên nhận DTO, xem mục 13 và 19.</p>
+          </article>
+
+          <article class="card">
+            <h3>Endpoint filter</h3>
+            <p>Chạy trước và sau <b>một</b> handler, thấy được tham số đã bind.</p>
+            <script type="text/x-code" data-lang="cs">
+              public class TimingFilter(ILogger<TimingFilter> logger) : IEndpointFilter
+              {
+                  public async ValueTask<object?> InvokeAsync(
+                      EndpointFilterInvocationContext ctx, EndpointFilterDelegate next)
+                  {
+                      var start = Stopwatch.GetTimestamp();
+                      var result = await next(ctx);                 // gọi handler thật
+                      logger.LogInformation("Mất {Ms} ms", Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+                      return result;
+                  }
+              }
+
+              app.MapGet("/slow", () => "xong").AddEndpointFilter<TimingFilter>();
+            </script>
+            <p class="eq"><b>🎯 Dart / Angular:</b> Cùng ý tưởng <code>next(req)</code> với interceptor của dio hoặc Angular, nhưng ở phía server.</p>
+          </article>
+
+          <article class="card">
+            <h3>Upload và trả file</h3>
+            <script type="text/x-code" data-lang="cs">
+              app.MapPost("/files", async (IFormFile file, CancellationToken ct) =>
+              {
+                  if (file.Length is 0 or > 5 * 1024 * 1024)
+                      return Results.BadRequest("File phải từ 1 byte tới 5 MB");
+
+                  // tự đặt tên, không dùng file.FileName (để không bị ghi đè đường dẫn lạ)
+                  var name = $"{Guid.CreateVersion7()}.bin";
+                  await using var target = File.Create(Path.Combine("uploads", name));
+                  await file.CopyToAsync(target, ct);
+                  return Results.Ok(new { name });
+              })
+              .DisableAntiforgery();       // API dùng Bearer token thì không cần antiforgery
+
+              app.MapGet("/report.csv", () =>
+                  Results.File("id,total\n1,100"u8.ToArray(), "text/csv", "report.csv"));
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Chỉ tắt antiforgery khi API xác thực bằng header <code>Authorization</code>. Nếu đăng nhập bằng cookie thì giữ lại, xem mục 15.</div>
+          </article>
+
+          <article class="card">
+            <h3>Tài liệu API: OpenAPI + Scalar</h3>
+            <p>Từ .NET 9, template bỏ Swashbuckle và dùng <code>Microsoft.AspNetCore.OpenApi</code>. Bản này chỉ sinh JSON, muốn có trang bấm thử thì thêm Scalar hoặc Swagger UI.</p>
+            <script type="text/x-code" data-lang="bash">
+              dotnet add package Scalar.AspNetCore     # giao diện thử API trong trình duyệt
+            </script>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddOpenApi();
+
+              if (app.Environment.IsDevelopment())
+              {
+                  app.MapOpenApi();                    // /openapi/v1.json
+                  app.MapScalarApiReference();         // /scalar
+              }
+            </script>
+            <p>Đưa file JSON này cho <code>openapi-generator</code> (để sinh sẵn client Dart, Kotlin hoặc TypeScript cho app).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 09 Controllers ============ -->
+      <section class="section" id="controllers">
+        <div class="section-head"><span class="idx">09</span><h2>Controller</h2></div>
+        <p class="section-intro">Cách viết truyền thống. Phần lớn project đang chạy ở công ty dùng kiểu này, nên phải đọc và sửa được.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Một controller đầy đủ</h3>
+            <script type="text/x-code" data-lang="cs" data-file="Controllers/OrdersController.cs">
+              [ApiController]                             // tự trả 400 khi dữ liệu sai, tự hiểu body là JSON
+              [Route("api/[controller]")]                 // → /api/orders
+              [Authorize]
+              public class OrdersController(OrderService service) : ControllerBase
+              {
+                  [HttpGet("{id:int}")]
+                  [ProducesResponseType<OrderDto>(StatusCodes.Status200OK)]
+                  [ProducesResponseType(StatusCodes.Status404NotFound)]
+                  public async Task<ActionResult<OrderDto>> Get(int id, CancellationToken ct)
+                  {
+                      var order = await service.GetAsync(id, ct);
+                      return order is null ? NotFound() : order;      // tự bọc thành 200
+                  }
+
+                  [HttpPost]
+                  public async Task<ActionResult<OrderDto>> Create(CreateOrderRequest req, CancellationToken ct)
+                  {
+                      var created = await service.CreateAsync(req, ct);
+                      return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+                  }
+
+                  [HttpDelete("{id:int}")]
+                  [Authorize(Roles = "admin")]
+                  public async Task<IActionResult> Delete(int id, CancellationToken ct) =>
+                      await service.DeleteAsync(id, ct) ? NoContent() : NotFound();
+              }
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              builder.Services.AddControllers();       // đăng ký controller vào DI
+              app.MapControllers();                    // nối route từ attribute
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Angular:</b> Giống <code>@RestController</code> của Spring. Attribute <code>[HttpGet]</code> đóng vai trò của annotation Kotlin hay decorator Angular.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Minimal API hay controller</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th></th><th>Minimal API</th><th>Controller</th></tr></thead>
+              <tbody>
+                <tr><td>Hợp với</td><td>Project mới, service nhỏ, chia theo tính năng</td><td>Project có sẵn, team quen MVC</td></tr>
+                <tr><td>Dependency</td><td>Từng endpoint nhận đúng thứ nó cần</td><td>Cả controller chung một constructor</td></tr>
+                <tr><td>Validate</td><td><code>AddValidation()</code> (.NET 10+)</td><td>Có sẵn nhờ <code>[ApiController]</code></td></tr>
+                <tr><td>Chặn trước/sau</td><td><code>IEndpointFilter</code></td><td><code>IAsyncActionFilter</code></td></tr>
+                <tr><td>Native AOT</td><td>Được</td><td>Không</td></tr>
+              </tbody>
+            </table></div>
+            <p>Hai kiểu dùng chung middleware, DI, EF Core, auth và chạy cùng nhau trong một app được. Vào project cũ thì theo kiểu đang có.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 10 Pipeline ============ -->
+      <section class="section" id="pipeline">
+        <div class="section-head"><span class="idx">10</span><h2>Middleware &amp; xử lý lỗi chung</h2></div>
+        <p class="section-intro">Mọi request đi xuyên qua một chuỗi middleware rồi quay ngược ra. Viết sai thứ tự là nguồn lỗi 401 và CORS rất hay gặp.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Thứ tự middleware</h3>
+            <figure class="vz" data-viz="d-pipeline"><figcaption>Request đi vào, response đi ngược ra</figcaption></figure>
+            <script type="text/x-code" data-lang="cs">
+              app.UseExceptionHandler();     // 1. ngoài cùng (để bắt lỗi của mọi thứ phía trong)
+              app.UseHttpsRedirection();     // 2. đẩy http sang https
+              app.UseCors();                 // 3. trước auth (để response 401 vẫn có header CORS)
+              app.UseAuthentication();       // 4. đọc token → biết bạn là ai
+              app.UseAuthorization();        // 5. kiểm tra bạn được làm gì
+              app.UseRateLimiter();          // 6. sau auth (để giới hạn theo từng user)
+              app.UseOutputCache();          // 7. sau auth (để không trả cache cho người không có quyền)
+              app.MapControllers();          // 8. endpoint luôn ở cuối
+            </script>
+            <div class="note"><strong>⚠️ CORS đặt sau auth thì sao:</strong> response 401 thiếu header CORS, trình duyệt giấu mã 401 và chỉ báo "lỗi CORS", nên bạn đi sửa nhầm chỗ. Nếu có bật <code>FallbackPolicy</code> (mục 15) thì cả request <code>OPTIONS</code> dò đường cũng bị 401.</div>
+            <p class="eq"><b>🎯 Dart / Angular:</b> Cùng mô hình với interceptor của dio, <code>Pipeline().addMiddleware()</code> của shelf và <code>withInterceptors</code> của Angular: lớp ngoài thấy request trước, thấy response sau cùng.</p>
+          </article>
+
+          <article class="card">
+            <h3>Tự viết middleware</h3>
+            <script type="text/x-code" data-lang="cs" data-file="CorrelationIdMiddleware.cs">
+              // gắn mã theo dõi cho từng request (để dò log của một request giữa hàng nghìn dòng)
+              public class CorrelationIdMiddleware(RequestDelegate next, ILogger<CorrelationIdMiddleware> logger)
+              {
+                  public async Task InvokeAsync(HttpContext ctx)      // service scoped thì nhận thêm ở đây
+                  {
+                      var id = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault()
+                               ?? Guid.CreateVersion7().ToString();
+                      ctx.Response.Headers["X-Correlation-Id"] = id;
+
+                      using (logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = id }))
+                          await next(ctx);                            // không gọi next = chặn request tại đây
+                  }
+              }
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              app.UseMiddleware<CorrelationIdMiddleware>();
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Middleware chỉ được tạo <b>một lần</b> cho cả app. Nhận <code>DbContext</code> qua constructor là lỗi; phải nhận ở tham số của <code>InvokeAsync</code>.</div>
+          </article>
+
+          <article class="card">
+            <h3>Bắt lỗi toàn app: <code>IExceptionHandler</code></h3>
+            <p>Gom việc biến exception thành mã HTTP về một chỗ (để endpoint không phải <code>try/catch</code>).</p>
+            <script type="text/x-code" data-lang="cs" data-file="AppExceptionHandler.cs">
+              public class AppExceptionHandler(IProblemDetailsService problems) : IExceptionHandler
+              {
+                  public async ValueTask<bool> TryHandleAsync(
+                      HttpContext ctx, Exception ex, CancellationToken ct)
+                  {
+                      var (status, title) = ex switch
+                      {
+                          BadHttpRequestException bad => (bad.StatusCode, "Request không hợp lệ"),
+                          KeyNotFoundException        => (404, "Không tìm thấy"),
+                          OutOfStockException         => (409, "Hết hàng"),
+                          _                           => (500, "Lỗi hệ thống"),
+                      };
+                      ctx.Response.StatusCode = status;
+                      return await problems.TryWriteAsync(new ProblemDetailsContext
+                      {
+                          HttpContext = ctx,
+                          ProblemDetails = { Status = status, Title = title },   // không đưa ex.Message ra ngoài
+                      });
+                  }
+              }
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              builder.Services.AddProblemDetails();
+              builder.Services.AddExceptionHandler<AppExceptionHandler>();
+              app.UseExceptionHandler();
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Đừng quên nhánh <code>BadHttpRequestException</code>. Ở Development, minimal API <b>ném</b> exception này khi JSON hỏng hay thiếu tham số; không bắt riêng thì lỗi 400 của client biến thành 500.</div>
+          </article>
+
+          <article class="card">
+            <h3>ProblemDetails: một dạng lỗi duy nhất</h3>
+            <p>Chuẩn RFC 9457. App client chỉ cần một class để đọc mọi lỗi.</p>
+            <script type="text/x-code" data-lang="json">
+              {
+                "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                "title": "One or more validation errors occurred.",
+                "status": 400,
+                "errors": {
+                  "CustomerName": ["Tên từ 2 đến 100 ký tự"]
+                }
+              }
+            </script>
+            <p class="eq"><b>🎯 Dart / Kotlin:</b> Parse lỗi này trong interceptor <code>onError</code> của dio hoặc <code>HttpResponseValidator</code> của Ktor client, rồi đưa <code>errors</code> thẳng vào form.</p>
+          </article>
+
+          <article class="card">
+            <h3>Middleware hay filter</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th></th><th>Middleware</th><th>Endpoint / action filter</th></tr></thead>
+              <tbody>
+                <tr><td>Phạm vi</td><td>Mọi request</td><td>Endpoint hoặc nhóm được gắn</td></tr>
+                <tr><td>Thấy gì</td><td>HTTP thô: header, path</td><td>Tham số đã bind, kết quả trả về</td></tr>
+                <tr><td>Dùng cho</td><td>Log, lỗi, CORS, auth</td><td>Validate riêng, đo thời gian, chống gửi trùng</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 11 DI ============ -->
+      <section class="section" id="di">
+        <div class="section-head"><span class="idx">11</span><h2>Dependency Injection</h2></div>
+        <p class="section-intro">Container có sẵn, không cần Hilt, Koin hay get_it. Thứ cần nắm chắc là <b>vòng đời</b>.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Đăng ký và nhận service</h3>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              builder.Services.AddScoped<OrderService>();                        // class trần, không cần interface
+              builder.Services.AddScoped<IPaymentGateway, MomoGateway>();        // interface → bản cài đặt
+              builder.Services.AddSingleton<HitCounter>();
+              builder.Services.AddSingleton(TimeProvider.System);                // object có sẵn
+
+              // cần logic khi tạo ≈ @Provides (Hilt), factory { } (Koin)
+              builder.Services.AddScoped<ReportService>(sp =>
+                  new ReportService(sp.GetRequiredService<AppDbContext>(), folder: "reports"));
+
+              // gom theo tính năng (để Program.cs gọn) ≈ một Koin module
+              builder.Services.AddOrderFeature();
+
+              public static class OrderFeature
+              {
+                  public static IServiceCollection AddOrderFeature(this IServiceCollection services) =>
+                      services.AddScoped<OrderService>().AddScoped<CancelService>();
+              }
+            </script>
+            <div class="table-wrap"><table>
+              <thead><tr><th>.NET</th><th>Hilt</th><th>Koin</th><th>get_it</th></tr></thead>
+              <tbody>
+                <tr><td><code>AddSingleton</code></td><td><code>@Singleton</code></td><td><code>single { }</code></td><td><code>registerLazySingleton</code></td></tr>
+                <tr><td><code>AddScoped</code> (một request)</td><td><code>@ViewModelScoped</code> (một màn hình)</td><td><code>scoped { }</code></td><td><code>pushNewScope</code></td></tr>
+                <tr><td><code>AddTransient</code></td><td>Không gắn scope</td><td><code>factory { }</code></td><td><code>registerFactory</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card wide">
+            <h3>Ba vòng đời</h3>
+            <figure class="vz" data-viz="d-lifetimes"><figcaption>Cùng một request thì nhận chung hay nhận riêng</figcaption></figure>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Vòng đời</th><th>Tạo khi nào</th><th>Dùng cho</th></tr></thead>
+              <tbody>
+                <tr><td>Singleton</td><td>Một lần cho cả app</td><td>Cache, cấu hình, thứ thread-safe và không giữ dữ liệu người dùng</td></tr>
+                <tr><td>Scoped</td><td>Một lần cho mỗi request</td><td><code>DbContext</code>, service nghiệp vụ. <b>Không chắc thì chọn cái này</b></td></tr>
+                <tr><td>Transient</td><td>Mỗi lần được inject</td><td>Object nhẹ, không trạng thái</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Bẫy: singleton giữ scoped</h3>
+            <p>Singleton sống mãi nên <code>DbContext</code> bên trong nó cũng bị giữ mãi, rồi bị nhiều request dùng chung.</p>
+            <script type="text/x-code" data-lang="cs">
+              // ❌ ở Development, app báo lỗi ngay lúc khởi động
+              public class BadCache(AppDbContext db)
+              {
+                  public Task<int> Count() => db.Orders.CountAsync();
+              }
+              // builder.Services.AddSingleton<BadCache>();
+
+              // ✅ mở scope riêng mỗi lần cần (để DbContext được tạo mới và dọn sau khi dùng)
+              public class GoodCache(IServiceScopeFactory scopes)
+              {
+                  public async Task<int> CountAsync(CancellationToken ct)
+                  {
+                      await using var scope = scopes.CreateAsyncScope();
+                      var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                      return await db.Orders.CountAsync(ct);
+                  }
+              }
+            </script>
+            <div class="note"><strong>⚠️ Quy tắc:</strong> Service chỉ được phụ thuộc vào thứ sống <b>bằng hoặc lâu hơn</b> nó.</div>
+          </article>
+
+          <article class="card">
+            <h3>Nhiều bản cài đặt cho một interface</h3>
+            <script type="text/x-code" data-lang="cs">
+              // chọn theo khóa ≈ @Named (Hilt), named("momo") (Koin)
+              builder.Services.AddKeyedScoped<IPaymentGateway, MomoGateway>("momo");
+              builder.Services.AddKeyedScoped<IPaymentGateway, VnPayGateway>("vnpay");
+
+              app.MapPost("/pay/momo", ([FromKeyedServices("momo")] IPaymentGateway pay, CancellationToken ct) =>
+                  pay.ChargeAsync(100_000m, ct));
+
+              // hoặc nhận tất cả ≈ multibinding @IntoSet (Hilt)
+              public class PaymentRouter(IEnumerable<IPaymentGateway> gateways)
+              {
+                  public int Count => gateways.Count();     // chỉ gồm bản đăng ký KHÔNG có khóa
+              }
+            </script>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 12 Config ============ -->
+      <section class="section" id="config">
+        <div class="section-head"><span class="idx">12</span><h2>Cấu hình &amp; secret</h2></div>
+        <p class="section-intro">Đọc lúc chạy, không đóng cứng lúc build như <code>BuildConfig</code> hay <code>--dart-define</code>. Cùng một bản build chạy được ở mọi môi trường.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Nguồn nào thắng</h3>
+            <p>Nguồn ở dưới ghi đè nguồn ở trên:</p>
+            <div class="stack">
+              <div><b>appsettings.json</b><span>giá trị chung</span></div>
+              <div><b>appsettings.{Environment}.json</b><span>theo môi trường</span></div>
+              <div class="el"><b>User secrets</b><span>chỉ khi Development, nằm ngoài repo</span></div>
+              <div class="env"><b>Biến môi trường</b><span>dùng trên server, Docker, CI</span></div>
+              <div class="env"><b>Tham số dòng lệnh</b><span><code>--Jwt:Issuer=shop</code></span></div>
+            </div>
+            <p>Trong biến môi trường, dấu <code>:</code> viết thành <code>__</code>: <code>ConnectionStrings__Default</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>Cất secret</h3>
+            <script type="text/x-code" data-lang="bash">
+              # bật kho secret cho project (để mật khẩu nằm ngoài thư mục git)
+              dotnet user-secrets init
+
+              # lưu giá trị (để ghi đè appsettings.json khi chạy ở máy)
+              dotnet user-secrets set "Jwt:Key" "chuoi-ngau-nhien-dai-hon-32-ky-tu"
+
+              # xem lại (để kiểm tra đang có gì)
+              dotnet user-secrets list
+
+              # trên server: dùng biến môi trường
+              export Jwt__Key="..."
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> User secrets lưu dạng chữ thường, chỉ dành cho máy dev. Lên production thì dùng biến môi trường của nền tảng, Azure Key Vault hoặc AWS Secrets Manager.</div>
+          </article>
+
+          <article class="card wide">
+            <h3>Options pattern: đọc cấu hình có kiểu</h3>
+            <script type="text/x-code" data-lang="json" data-file="appsettings.json">
+              {
+                "Jwt": { "Issuer": "shop-api", "Audience": "shop-app", "ExpiresMinutes": 15 }
+              }
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="JwtOptions.cs">
+              public class JwtOptions
+              {
+                  public const string Section = "Jwt";
+
+                  [Required] public string Issuer { get; init; } = "";
+                  [Required] public string Audience { get; init; } = "";
+                  [Required, MinLength(32)] public string Key { get; init; } = "";
+                  [Range(1, 1440)] public int ExpiresMinutes { get; init; } = 15;
+              }
+            </script>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddOptions<JwtOptions>()
+                  .BindConfiguration(JwtOptions.Section)   // nối với mục "Jwt" trong cấu hình
+                  .ValidateDataAnnotations()               // kiểm tra [Required], [Range]
+                  .ValidateOnStart();                      // thiếu là không khởi động (để biết ngay lúc deploy)
+
+              public class TokenIssuer(IOptions<JwtOptions> options)
+              {
+                  private readonly JwtOptions _jwt = options.Value;
+                  public string Issuer => _jwt.Issuer;
+              }
+            </script>
+            <p><code>IOptions</code> đọc một lần. <code>IOptionsSnapshot</code> đọc lại theo từng request, <code>IOptionsMonitor</code> báo khi cấu hình đổi và dùng được trong singleton.</p>
+          </article>
+
+          <article class="card">
+            <h3>Môi trường chạy</h3>
+            <script type="text/x-code" data-lang="cs">
+              // đọc từ biến ASPNETCORE_ENVIRONMENT; không đặt thì là Production
+              if (app.Environment.IsDevelopment())
+              {
+                  app.MapOpenApi();                    // chỉ mở tài liệu khi dev
+              }
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Vai trò giống build variant hoặc flavor, nhưng chọn lúc <b>chạy</b> chứ không phải lúc build.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 13 JSON validation ============ -->
+      <section class="section" id="json">
+        <div class="section-head"><span class="idx">13</span><h2>DTO, JSON, validation</h2></div>
+        <p class="section-intro">Ranh giới giữa bên ngoài và code của bạn: nhận vào thì kiểm tra, trả ra thì chỉ đưa thứ cần đưa.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>DTO tách khỏi entity</h3>
+            <script type="text/x-code" data-lang="cs">
+              public record CreateOrderRequest(string CustomerName, List<CreateOrderItem> Items);
+              public record CreateOrderItem(int ProductId, int Quantity);
+              public record OrderDto(int Id, decimal Total, string Status);
+
+              public static class OrderMapping
+              {
+                  public static OrderDto ToDto(this Order o) => new(o.Id, o.Total, o.Status.ToString());
+              }
+            </script>
+            <ul>
+              <li>Nhận thẳng entity thì client gửi được cả <code>Total</code>, <code>IsAdmin</code> (lỗi over-posting).</li>
+              <li>Trả thẳng entity thì lộ cột nội bộ và dễ lặp vòng khi serialize quan hệ hai chiều.</li>
+              <li>Map bằng tay là đủ. Nhiều class thì dùng Mapperly (sinh code lúc build, giống ý tưởng của freezed).</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>System.Text.Json</h3>
+            <p>Không cần annotation hay <code>build_runner</code>. API mặc định đã đổi <code>CustomerName</code> thành <code>customerName</code>.</p>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.ConfigureHttpJsonOptions(o =>
+              {
+                  // enum thành chuỗi (để client thấy "Paid" thay vì 1)
+                  o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                  // bỏ field null (để JSON gọn hơn)
+                  o.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+              });
+
+              public record ProductDto(
+                  int Id,
+                  [property: JsonPropertyName("display_name")] string Name,   // ≈ @SerialName / @JsonKey
+                  [property: JsonIgnore] decimal Cost);
+
+              // gọi tay, ngoài phạm vi API: phải tự bật kiểu camelCase
+              var json = JsonSerializer.Serialize(dto, JsonSerializerOptions.Web);
+              var back = JsonSerializer.Deserialize<ProductDto>(json, JsonSerializerOptions.Web);
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Controller dùng cấu hình riêng: <code>AddControllers().AddJsonOptions(…)</code>. Sửa một chỗ không ảnh hưởng chỗ kia.</div>
+          </article>
+
+          <article class="card wide">
+            <h3>Validate request</h3>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddValidation();        // minimal API, .NET 10+; controller đã có sẵn
+
+              public record CreateProductRequest(
+                  [Required, StringLength(100, MinimumLength = 2, ErrorMessage = "Tên từ 2 đến 100 ký tự")]
+                  string Name,
+                  [Range(1_000, 1_000_000_000)] decimal Price,
+                  [EmailAddress] string? ContactEmail) : IValidatableObject
+              {
+                  // quy tắc liên quan nhiều field
+                  public IEnumerable<ValidationResult> Validate(ValidationContext context)
+                  {
+                      if (Price > 10_000_000 && ContactEmail is null)
+                          yield return new("Hàng giá trị cao cần email liên hệ", [nameof(ContactEmail)]);
+                  }
+              }
+
+              // sai → tự trả 400 kèm danh sách lỗi, handler không chạy
+              app.MapPost("/products", (CreateProductRequest req) => TypedResults.Ok(req));
+
+              // endpoint nào muốn tự lo thì tắt
+              app.MapPost("/import", (CreateProductRequest req) => "ok").DisableValidation();
+            </script>
+            <p>Quy tắc phức tạp hoặc team thích tách file riêng: dùng FluentValidation, gọi <code>ValidateAsync</code> trong endpoint filter.</p>
+          </article>
+
+          <article class="card">
+            <h3>Validate cần hỏi database <span class="tag new">.NET 11</span></h3>
+            <script type="text/x-code" data-lang="cs" data-file="C# 15 · .NET 11">
+              public sealed class UniqueEmailAttribute : AsyncValidationAttribute
+              {
+                  protected override ValidationResult? IsValid(object? value, ValidationContext ctx) =>
+                      throw new InvalidOperationException("Chỉ hỗ trợ validate async");
+
+                  protected override async Task<ValidationResult?> IsValidAsync(
+                      object? value, ValidationContext ctx, CancellationToken ct)
+                  {
+                      var db = ctx.GetRequiredService<AppDbContext>();
+                      return value is string email && await db.Users.AnyAsync(u => u.Email == email, ct)
+                          ? new ValidationResult("Email đã được dùng")
+                          : ValidationResult.Success;
+                  }
+              }
+            </script>
+            <p>Trên .NET 10: kiểm tra trong service rồi trả 409. Dù cách nào vẫn cần <b>unique index</b> trong database (để hai request cùng lúc không lọt).</p>
+          </article>
+
+          <article class="card">
+            <h3>JSON nhiều hình dạng</h3>
+            <script type="text/x-code" data-lang="cs">
+              [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+              [JsonDerivedType(typeof(EmailNotice), "email")]
+              [JsonDerivedType(typeof(PushNotice), "push")]
+              public abstract record Notice;
+              public record EmailNotice(string To) : Notice;
+              public record PushNotice(string DeviceId) : Notice;
+
+              // {"type":"push","deviceId":"abc"}
+              app.MapPost("/notices", (Notice n) => n switch
+              {
+                  EmailNotice e => $"gửi mail {e.To}",
+                  PushNotice p  => $"đẩy tới {p.DeviceId}",
+                  _             => "không hỗ trợ",
+              });
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> ≈ <code>@Serializable sealed class</code> với <code>classDiscriminator</code>, hoặc union của freezed.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 14 EF Core ============ -->
+      <section class="section" id="efcore">
+        <div class="section-head"><span class="idx">14</span><h2>EF Core: làm việc với database</h2></div>
+        <p class="section-intro">Viết LINQ, EF Core sinh SQL. Khác Room và Drift ở một điểm lớn: nó <b>theo dõi object</b> và tự tính ra câu UPDATE.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Entity và <code>DbContext</code></h3>
+            <script type="text/x-code" data-lang="cs" data-file="Data/AppDbContext.cs">
+              public class Order
+              {
+                  public int Id { get; set; }                         // tên Id → tự hiểu là khóa chính, tự tăng
+                  public int UserId { get; set; }                     // chủ đơn, dùng ở mục 15
+                  public required string CustomerName { get; set; }   // không có ? → NOT NULL
+                  public decimal Total { get; set; }
+                  public OrderStatus Status { get; set; }
+                  public DateTimeOffset CreatedAt { get; set; }
+                  public List<OrderItem> Items { get; set; } = [];    // quan hệ 1-n
+              }
+
+              public class OrderItem
+              {
+                  public int Id { get; set; }
+                  public int OrderId { get; set; }                    // khóa ngoại, nhận ra nhờ tên
+                  public Order Order { get; set; } = null!;           // EF gán khi nạp
+                  public required string ProductName { get; set; }
+                  public decimal Price { get; set; }
+                  public int Quantity { get; set; }
+              }
+
+              public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+              {
+                  public DbSet<Order> Orders => Set<Order>();
+                  public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+                  protected override void OnModelCreating(ModelBuilder model)
+                  {
+                      model.Entity<Order>(e =>
+                      {
+                          e.Property(o => o.CustomerName).HasMaxLength(100);          // tránh nvarchar(max)
+                          e.Property(o => o.Total).HasPrecision(18, 2);
+                          e.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+                          e.HasIndex(o => o.CreatedAt);                               // cột hay lọc, hay sắp xếp
+                          e.HasMany(o => o.Items).WithOne(i => i.Order)
+                              .HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Cascade);
+                      });
+                      model.Entity<OrderItem>().Property(i => i.Price).HasPrecision(18, 2);
+                  }
+              }
+            </script>
+            <div class="table-wrap"><table>
+              <thead><tr><th>EF Core</th><th>Room</th><th>Drift</th></tr></thead>
+              <tbody>
+                <tr><td><code>DbContext</code></td><td><code>RoomDatabase</code></td><td><code>GeneratedDatabase</code></td></tr>
+                <tr><td><code>DbSet&lt;Order&gt;</code> + LINQ</td><td><code>@Dao</code> + SQL viết tay</td><td><code>select(orders)</code></td></tr>
+                <tr><td>Fluent API, <code>[Key]</code></td><td><code>@Entity</code>, <code>@PrimaryKey</code></td><td><code>class Orders extends Table</code></td></tr>
+                <tr><td><code>Include</code></td><td><code>@Relation</code></td><td><code>join</code></td></tr>
+                <tr><td><code>dotnet ef migrations add</code></td><td><code>Migration(1, 2)</code></td><td><code>MigrationStrategy</code></td></tr>
+                <tr><td>Không có truy vấn tự phát lại</td><td><code>Flow&lt;List&lt;T&gt;&gt;</code></td><td><code>watch()</code></td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Cài đặt và migration</h3>
+            <script type="text/x-code" data-lang="bash">
+              # 1. Thêm provider (để EF biết nói chuyện với SQL Server)
+              dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+              #    PostgreSQL: Npgsql.EntityFrameworkCore.PostgreSQL + UseNpgsql(...)
+
+              # 2. Thêm gói Design (để lệnh dotnet ef đọc được model)
+              dotnet add package Microsoft.EntityFrameworkCore.Design
+
+              # 3. Cài công cụ (để có lệnh dotnet ef)
+              dotnet tool install --global dotnet-ef
+
+              # 4. Sinh migration từ thay đổi của model (để lưu lịch sử schema trong git)
+              dotnet ef migrations add AddOrders
+
+              # 5. Mở file vừa sinh ra đọc lại (để bắt lệnh xóa cột ngoài ý muốn)
+
+              # 6. Áp vào database ở máy (để chạy thử)
+              dotnet ef database update
+
+              # Lỡ tạo sai và CHƯA áp vào đâu: gỡ migration cuối
+              dotnet ef migrations remove
+
+              # Production: xuất SQL (để review rồi mới chạy)
+              dotnet ef migrations script --idempotent -o migrate.sql
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Đổi tên property thì EF có thể hiểu thành xóa cột cũ, thêm cột mới và <b>mất dữ liệu</b>. Thấy <code>DropColumn</code> đi cùng <code>AddColumn</code> thì sửa tay thành <code>RenameColumn</code>.</div>
+          </article>
+
+          <article class="card">
+            <h3>Thêm, đọc, sửa, xóa</h3>
+            <script type="text/x-code" data-lang="cs">
+              // THÊM
+              var order = new Order { CustomerName = "An", Items = [new() { ProductName = "Bút", Price = 5_000m, Quantity = 2 }] };
+              db.Orders.Add(order);
+              await db.SaveChangesAsync(ct);                       // INSERT cả order lẫn items
+              Console.WriteLine(order.Id);                         // Id đã được điền
+
+              // ĐỌC
+              var byId = await db.Orders.FindAsync([1], ct);       // theo khóa chính
+              var latest = await db.Orders
+                  .Where(o => o.CustomerName.StartsWith("A"))
+                  .OrderByDescending(o => o.CreatedAt)
+                  .FirstOrDefaultAsync(ct);
+
+              // SỬA: đổi object rồi lưu, không có hàm Update riêng
+              if (byId is not null)
+              {
+                  byId.Status = OrderStatus.Paid;
+                  await db.SaveChangesAsync(ct);                   // UPDATE đúng một cột Status
+              }
+
+              // XÓA
+              if (latest is not null) db.Orders.Remove(latest);
+              await db.SaveChangesAsync(ct);
+            </script>
+          </article>
+
+          <article class="card wide">
+            <h3>Change tracking: vì sao không cần gọi <code>Update()</code></h3>
+            <figure class="vz" data-viz="d-tracking"><figcaption>Trạng thái của entity và SQL được sinh khi SaveChanges</figcaption></figure>
+            <p>Entity lấy ra từ <code>DbContext</code> được chụp lại giá trị gốc. <code>SaveChangesAsync</code> so với bản chụp đó rồi sinh SQL cho phần khác, tất cả trong một transaction.</p>
+            <p class="eq"><b>🎯 Room / Drift:</b> Ở đó bạn tạo bản copy rồi gọi <code>@Update</code>. Trong EF Core thì ngược lại: <b>sửa trực tiếp</b> object. Vì vậy entity nên là <code>class</code>, đừng dùng <code>record</code> với <code>with</code>, vì bản copy không được theo dõi.</p>
+          </article>
+
+          <article class="card">
+            <h3>Đọc cho nhanh: projection và <code>AsNoTracking</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              // tốt nhất: Select ra DTO (để chỉ SELECT cột cần, không theo dõi)
+              var list = await db.Orders
+                  .Where(o => o.Status == OrderStatus.Paid)
+                  .OrderByDescending(o => o.Id)
+                  .Select(o => new OrderListItem(o.Id, o.CustomerName, o.Items.Count, o.Total))
+                  .ToListAsync(ct);
+
+              // cần cả entity nhưng chỉ để đọc (để bớt RAM và CPU cho việc theo dõi)
+              var readOnly = await db.Orders.AsNoTracking().Include(o => o.Items).ToListAsync(ct);
+
+              // xem SQL sẽ chạy (để kiểm tra trước khi tin)
+              Console.WriteLine(db.Orders.Where(o => o.Total > 100).ToQueryString());
+
+              public record OrderListItem(int Id, string Customer, int ItemCount, decimal Total);
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Phân trang</h3>
+            <script type="text/x-code" data-lang="cs">
+              // offset: có số trang, càng về cuối càng chậm
+              var page = await db.Orders.AsNoTracking()
+                  .OrderByDescending(o => o.Id)                    // bắt buộc sắp xếp (để trang không bị xáo)
+                  .Skip((pageIndex - 1) * size).Take(size)
+                  .ToListAsync(ct);
+              var total = await db.Orders.CountAsync(ct);
+
+              // keyset: cho danh sách cuộn vô hạn, trang nào cũng nhanh như nhau
+              var next = await db.Orders.AsNoTracking()
+                  .Where(o => o.Id < lastSeenId)
+                  .OrderByDescending(o => o.Id)
+                  .Take(size)
+                  .ToListAsync(ct);
+            </script>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> Paging 3 và <code>infinite_scroll_pagination</code> hợp với keyset: trả <code>lastSeenId</code> làm <code>nextKey</code>. Nhớ chặn trên cho <code>size</code>, ví dụ tối đa 100.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>N+1 query: lỗi hiệu năng số một</h3>
+            <figure class="vz" data-viz="d-nplus1"><figcaption>Số câu SQL khi liệt kê đơn hàng kèm món</figcaption></figure>
+            <script type="text/x-code" data-lang="cs">
+              // ❌ mỗi vòng lặp là một chuyến tới database
+              var orders = await db.Orders.ToListAsync(ct);
+              foreach (var o in orders)
+                  o.Items = await db.OrderItems.Where(i => i.OrderId == o.Id).ToListAsync(ct);
+
+              // ✅ nạp kèm trong một câu JOIN
+              var a = await db.Orders.Include(o => o.Items).ToListAsync(ct);
+
+              // ✅ nhiều quan hệ 1-n: tách câu (để kết quả JOIN không nhân lên)
+              var b = await db.Orders.Include(o => o.Items).AsSplitQuery().ToListAsync(ct);
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Mặc định EF Core không lazy load: quên <code>Include</code> thì <code>order.Items</code> là list <b>rỗng</b>, không báo lỗi gì.</div>
+          </article>
+
+          <article class="card">
+            <h3>Sửa, xóa hàng loạt</h3>
+            <script type="text/x-code" data-lang="cs">
+              // một câu UPDATE, không kéo dữ liệu về
+              var changed = await db.Orders
+                  .Where(o => o.Status == OrderStatus.Pending && o.CreatedAt < cutoff)
+                  .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Cancelled), ct);
+
+              var deleted = await db.Orders
+                  .Where(o => o.Status == OrderStatus.Cancelled)
+                  .ExecuteDeleteAsync(ct);
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Hai hàm này chạy <b>ngay</b>, không đợi <code>SaveChanges</code>, và không cập nhật entity đang được theo dõi. Quên <code>Where</code> là đổi cả bảng.</div>
+          </article>
+
+          <article class="card">
+            <h3>Transaction và xung đột ghi</h3>
+            <script type="text/x-code" data-lang="cs">
+              // một SaveChanges đã là một transaction; chỉ tự mở khi có nhiều bước
+              await using var tx = await db.Database.BeginTransactionAsync(ct);
+              await db.SaveChangesAsync(ct);
+              await db.Products.Where(p => p.Id == productId && p.Stock > 0)
+                  .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - 1), ct);
+              await tx.CommitAsync(ct);                            // không tới được đây thì tự rollback
+
+              // hai người cùng sửa một dòng: thêm cột phiên bản
+              //   public byte[] Version { get; set; } = [];
+              //   e.Property(p => p.Version).IsRowVersion();      (SQL Server)
+              try { await db.SaveChangesAsync(ct); }
+              catch (DbUpdateConcurrencyException) { return Results.Conflict("Dữ liệu vừa bị người khác sửa"); }
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Viết SQL tay</h3>
+            <script type="text/x-code" data-lang="cs">
+              // ✅ nội suy ở đây được đổi thành tham số SQL, an toàn
+              var rows = await db.Orders
+                  .FromSql($"SELECT * FROM Orders WHERE CustomerName = {name}")
+                  .ToListAsync(ct);
+
+              // đọc ra kiểu bất kỳ, tên cột trùng tên property
+              var stats = await db.Database
+                  .SqlQuery<DayStat>($"SELECT CAST(CreatedAt AS date) AS Day, SUM(Total) AS Total FROM Orders GROUP BY CAST(CreatedAt AS date)")
+                  .ToListAsync(ct);
+
+              // ❌ ghép chuỗi vào FromSqlRaw = mở cửa cho SQL injection
+              // db.Orders.FromSqlRaw("... WHERE CustomerName = '" + name + "'")
+
+              public record DayStat(DateOnly Day, decimal Total);
+            </script>
+            <p>Nhiều câu SQL tay hoặc cần nhanh nhất: dùng thêm <b>Dapper</b>, chạy chung với EF Core được.</p>
+          </article>
+
+          <article class="card">
+            <h3>EF Core 11 có gì đáng dùng <span class="tag new">.NET 11</span></h3>
+            <script type="text/x-code" data-lang="cs" data-file="C# 15 · .NET 11">
+              // lấy dòng lớn nhất, gọn hơn OrderByDescending + First
+              var biggest = await db.Orders.MaxByAsync(o => o.Total, ct);
+            </script>
+            <script type="text/x-code" data-lang="bash">
+              # tạo và áp migration trong một lệnh (để thử nhanh ở máy)
+              dotnet ef database update AddCoupons --add
+            </script>
+            <p>EF Core 11 cần .NET 11. Đang ở .NET 10 LTS thì dùng EF Core 10.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 15 Auth ============ -->
+      <section class="section" id="auth">
+        <div class="section-head"><span class="idx">15</span><h2>Đăng nhập, phân quyền, CORS</h2></div>
+        <p class="section-intro">Authentication trả lời "bạn là ai", authorization trả lời "bạn được làm gì". Hai bước riêng, hai mã lỗi khác nhau.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>401 hay 403</h3>
+            <figure class="vz" data-viz="d-auth"><figcaption>Cùng một endpoint, đổi token và quyền xem kết quả</figcaption></figure>
+          </article>
+
+          <article class="card">
+            <h3>Kiểm tra JWT</h3>
+            <script type="text/x-code" data-lang="bash">
+              # thư viện đọc Bearer token
+              dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
+
+              builder.Services
+                  .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                  .AddJwtBearer(o =>
+                  {
+                      o.MapInboundClaims = false;                 // giữ nguyên tên claim "sub", "role"
+                      o.TokenValidationParameters = new TokenValidationParameters
+                      {
+                          ValidIssuer = jwt.Issuer,
+                          ValidAudience = jwt.Audience,
+                          IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+                          NameClaimType = "sub",
+                          RoleClaimType = "role",                 // để RequireRole đọc đúng claim
+                          ClockSkew = TimeSpan.FromSeconds(30),   // mặc định nới tới 5 phút
+                      };
+                  });
+              builder.Services.AddAuthorization();
+
+              app.UseAuthentication();
+              app.UseAuthorization();
+            </script>
+            <p>Dùng Keycloak, Entra ID, Auth0: chỉ cần <code>o.Authority</code> và <code>o.Audience</code>, thư viện tự tải khóa công khai.</p>
+          </article>
+
+          <article class="card">
+            <h3>Phát token khi đăng nhập</h3>
+            <script type="text/x-code" data-lang="cs" data-file="TokenService.cs">
+              public class TokenService(IOptions<JwtOptions> options, TimeProvider clock)
+              {
+                  public string Create(User user)
+                  {
+                      var jwt = options.Value;
+                      var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key));
+                      return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+                      {
+                          Issuer = jwt.Issuer,
+                          Audience = jwt.Audience,
+                          Subject = new ClaimsIdentity([
+                              new Claim("sub", user.Id.ToString()),
+                              new Claim("role", user.Role),
+                          ]),
+                          Expires = clock.GetUtcNow().UtcDateTime.AddMinutes(jwt.ExpiresMinutes),
+                          SigningCredentials = new(key, SecurityAlgorithms.HmacSha256),
+                      });
+                  }
+              }
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> JWT chỉ được <b>ký</b>, không được mã hóa; ai cầm cũng đọc được nội dung. Để hạn ngắn (15 phút) và dùng refresh token lưu trong database (để thu hồi được).</div>
+          </article>
+
+          <article class="card">
+            <h3>Phân quyền bằng policy</h3>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddAuthorizationBuilder()
+                  .AddPolicy("CanRefund", p => p.RequireRole("admin", "accountant"))
+                  .AddPolicy("Verified", p => p.RequireClaim("email_verified", "true"))
+                  // mặc định khóa hết (để quên gắn quyền thì bị chặn, không bị hở)
+                  .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+              app.MapPost("/refunds", () => "ok").RequireAuthorization("CanRefund");
+              app.MapPost("/login", () => "token").AllowAnonymous();
+              // controller: [Authorize(Policy = "CanRefund")], [AllowAnonymous]
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Lấy user hiện tại, chỉ cho xem đồ của mình</h3>
+            <script type="text/x-code" data-lang="cs">
+              app.MapGet("/my/orders/{id:int}",
+                  async (int id, ClaimsPrincipal user, AppDbContext db, CancellationToken ct) =>
+              {
+                  var userId = int.Parse(user.FindFirstValue("sub")!);
+
+                  // lọc theo chủ sở hữu ngay trong query (để không đọc được đơn của người khác)
+                  var order = await db.Orders.AsNoTracking()
+                      .FirstOrDefaultAsync(o => o.Id == id && o.UserId == userId, ct);
+                  return order is null ? Results.NotFound() : Results.Ok(order);
+              })
+              .RequireAuthorization();
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Có <code>RequireAuthorization()</code> chưa đủ. Quên điều kiện chủ sở hữu thì ai đăng nhập cũng đổi <code>id</code> trên URL để xem đơn người khác (lỗi IDOR).</div>
+          </article>
+
+          <article class="card">
+            <h3>CORS cho app web</h3>
+            <p>Chỉ trình duyệt mới áp CORS. App Flutter mobile và Android không bị; Angular và Flutter web thì có.</p>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+                  .WithOrigins("http://localhost:4200", "https://shop.example.com")   // không có / ở cuối
+                  .AllowAnyHeader()                 // để gửi được Authorization, Content-Type
+                  .AllowAnyMethod()
+                  .AllowCredentials()));            // chỉ cần khi dùng cookie
+
+              app.UseCors();                        // đặt trước UseAuthentication
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Console báo lỗi CORS nhưng nguyên nhân thật có thể là API trả 500. Mở tab Network xem mã trạng thái trước.</div>
+          </article>
+
+          <article class="card">
+            <h3>Lưu mật khẩu và tài khoản</h3>
+            <script type="text/x-code" data-lang="cs">
+              var hasher = new PasswordHasher<User>();              // PBKDF2 + salt, có sẵn
+              user.PasswordHash = hasher.HashPassword(user, password);
+
+              var check = hasher.VerifyHashedPassword(user, user.PasswordHash, input);
+              var ok = check != PasswordVerificationResult.Failed;
+            </script>
+            <ul>
+              <li><b>ASP.NET Core Identity</b>: có sẵn đăng ký, khóa tài khoản, 2FA, passkey (.NET 10+). Dùng khi tự quản lý user.</li>
+              <li><b>Dịch vụ ngoài</b> (Keycloak, Entra ID, Auth0): dùng khi cần đăng nhập một lần cho nhiều app.</li>
+            </ul>
+          </article>
+
+          <article class="card wide">
+            <h3>Danh sách kiểm tra bảo mật</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Rủi ro</th><th>Cách chặn trong .NET</th></tr></thead>
+              <tbody>
+                <tr><td>SQL injection</td><td>LINQ hoặc <code>FromSql($"…")</code>; không ghép chuỗi vào <code>FromSqlRaw</code></td></tr>
+                <tr><td>Client gửi thừa field</td><td>Nhận DTO, không nhận entity</td></tr>
+                <tr><td>Xem dữ liệu người khác</td><td>Lọc theo user trong query</td></tr>
+                <tr><td>Dò mật khẩu</td><td>Rate limit cho <code>/login</code> (mục 17), khóa tài khoản của Identity</td></tr>
+                <tr><td>Lộ thông tin lỗi</td><td><code>UseExceptionHandler</code>, không trả <code>ex.Message</code></td></tr>
+                <tr><td>Lộ secret</td><td>User secrets, biến môi trường; không commit <code>appsettings</code> có mật khẩu</td></tr>
+                <tr><td>CSRF (chỉ khi đăng nhập bằng cookie)</td><td>Antiforgery token. .NET 11 thêm lớp kiểm tra <code>Sec-Fetch-Site</code> tự động cho form, <b>không</b> tự chặn endpoint nhận JSON</td></tr>
+                <tr><td>Package có lỗ hổng</td><td><code>dotnet list package --vulnerable --include-transitive</code> trong CI</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 16 HttpClient + background ============ -->
+      <section class="section" id="integration">
+        <div class="section-head"><span class="idx">16</span><h2>Gọi API khác, chạy nền, realtime</h2></div>
+        <p class="section-intro">Những việc nằm ngoài vòng "nhận request, trả response".</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Typed <code>HttpClient</code></h3>
+            <script type="text/x-code" data-lang="cs" data-file="ShippingClient.cs">
+              public class ShippingClient(HttpClient http)
+              {
+                  public async Task<ShipStatus?> GetStatusAsync(int orderId, CancellationToken ct)
+                  {
+                      using var res = await http.GetAsync($"shipments/{orderId}", ct);
+                      if (res.StatusCode == HttpStatusCode.NotFound) return null;
+
+                      res.EnsureSuccessStatusCode();       // 4xx, 5xx không tự ném lỗi như dio
+                      return await res.Content.ReadFromJsonAsync<ShipStatus>(ct);
+                  }
+              }
+              public record ShipStatus(int OrderId, string State);
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Program.cs">
+              builder.Services.AddHttpClient<ShippingClient>(c =>
+                  {
+                      c.BaseAddress = new Uri("https://shipping.example.com/api/");   // phải có / ở cuối
+                      c.DefaultRequestHeaders.Add("X-Api-Key", builder.Configuration["Shipping:ApiKey"]);
+                  })
+                  // gói Microsoft.Extensions.Http.Resilience
+                  // (để tự thử lại, đặt timeout và ngắt mạch khi bên kia chết)
+                  .AddStandardResilienceHandler();
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Không <code>new HttpClient()</code> trong mỗi request: socket cũ không được trả ngay, tải cao là cạn cổng. Để factory lo. Resilience handler mặc định thử lại cả POST; API bên kia không chịu được gọi trùng thì tắt bằng <code>o.Retry.DisableForUnsafeHttpMethods()</code>.</div>
+            <p class="eq"><b>🎯 Kotlin / Dart:</b> ≈ Retrofit hoặc dio có <code>baseUrl</code>. Thích khai báo bằng interface + annotation như Retrofit thì có thư viện <b>Refit</b>. Interceptor ↔ <code>DelegatingHandler</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>Việc định kỳ: <code>BackgroundService</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              public class CleanupJob(IServiceScopeFactory scopes, ILogger<CleanupJob> logger) : BackgroundService
+              {
+                  protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+                  {
+                      using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
+                      while (await timer.WaitForNextTickAsync(stoppingToken))
+                      {
+                          try
+                          {
+                              // tự mở scope (vì service này là singleton, DbContext là scoped)
+                              await using var scope = scopes.CreateAsyncScope();
+                              var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                              var cutoff = DateTimeOffset.UtcNow.AddDays(-1);
+                              await db.Orders
+                                  .Where(o => o.Status == OrderStatus.Pending && o.CreatedAt < cutoff)
+                                  .ExecuteDeleteAsync(stoppingToken);
+                          }
+                          catch (Exception ex) when (ex is not OperationCanceledException)
+                          {
+                              logger.LogError(ex, "Dọn đơn lỗi");   // nuốt tại đây (để job không làm sập app)
+                          }
+                      }
+                  }
+              }
+              // builder.Services.AddHostedService<CleanupJob>();
+            </script>
+            <p class="eq"><b>🎯 Android:</b> Khác WorkManager: việc <b>không</b> được lưu lại, app tắt là mất. Cần lưu, thử lại, xem bảng điều khiển thì dùng Hangfire hoặc Quartz.NET.</p>
+          </article>
+
+          <article class="card">
+            <h3>Hàng đợi trong process: <code>Channel&lt;T&gt;</code></h3>
+            <p>Trả lời client ngay, việc chậm để nền làm (gửi email, tạo PDF).</p>
+            <script type="text/x-code" data-lang="cs">
+              public record EmailJob(string To, string Subject);
+
+              // giới hạn 100 (để khi quá tải thì bên ghi phải chờ, RAM không phình)
+              builder.Services.AddSingleton(Channel.CreateBounded<EmailJob>(100));
+              builder.Services.AddHostedService<EmailWorker>();
+
+              app.MapPost("/invite", async (EmailJob job, Channel<EmailJob> queue, CancellationToken ct) =>
+              {
+                  await queue.Writer.WriteAsync(job, ct);
+                  return Results.Accepted();
+              });
+
+              public class EmailWorker(Channel<EmailJob> queue, ILogger<EmailWorker> logger) : BackgroundService
+              {
+                  protected override async Task ExecuteAsync(CancellationToken ct)
+                  {
+                      await foreach (var job in queue.Reader.ReadAllAsync(ct))
+                          logger.LogInformation("Gửi mail tới {To}", job.To);
+                  }
+              }
+            </script>
+            <p>Chạy nhiều server hoặc không được phép mất việc: dùng RabbitMQ, Azure Service Bus, Kafka.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Realtime với SignalR</h3>
+            <script type="text/x-code" data-lang="cs">
+              public class OrderHub : Hub
+              {
+                  // client xin theo dõi một đơn (để chỉ nhận tin của đơn đó)
+                  public Task Watch(int orderId) =>
+                      Groups.AddToGroupAsync(Context.ConnectionId, $"order-{orderId}");
+              }
+
+              builder.Services.AddSignalR();
+              app.MapHub<OrderHub>("/hubs/orders");
+
+              // đẩy tin từ bất kỳ service nào
+              public class OrderNotifier(IHubContext<OrderHub> hub)
+              {
+                  public Task PaidAsync(int id, CancellationToken ct) =>
+                      hub.Clients.Group($"order-{id}").SendAsync("orderPaid", id, ct);
+              }
+            </script>
+            <p>Client có sẵn: <code>@microsoft/signalr</code> cho Angular, <code>com.microsoft.signalr</code> cho Android, package <code>signalr_netcore</code> (cộng đồng) cho Flutter. Khi chỉ cần đẩy một chiều, .NET 10+ có <code>TypedResults.ServerSentEvents</code> đơn giản hơn. Ví dụ dưới đẩy số lượt mỗi giây:</p>
+            <script type="text/x-code" data-lang="cs" data-file=".NET 10+">
+              app.MapGet("/ticks", (CancellationToken ct) =>
+              {
+                  async IAsyncEnumerable<int> Ticks([EnumeratorCancellation] CancellationToken token = default)
+                  {
+                      for (var i = 0; !token.IsCancellationRequested; i++)
+                      {
+                          yield return i;
+                          await Task.Delay(1000, token);
+                      }
+                  }
+                  return TypedResults.ServerSentEvents(Ticks(ct), eventType: "tick");
+              });
+            </script>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 17 Perf & observability ============ -->
+      <section class="section" id="operations">
+        <div class="section-head"><span class="idx">17</span><h2>Cache, giới hạn tải, log</h2></div>
+        <p class="section-intro">Khi API chạy thật: chịu tải tốt hơn, và có lỗi thì tìm ra được.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Cache dữ liệu: <code>HybridCache</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              // gói Microsoft.Extensions.Caching.Hybrid
+              builder.Services.AddHybridCache();
+
+              public class CatalogService(HybridCache cache, AppDbContext db)
+              {
+                  // nhiều request cùng hỏi lúc cache trống → chỉ một request xuống database
+                  public async Task<Product?> GetAsync(int id, CancellationToken ct) =>
+                      await cache.GetOrCreateAsync(
+                          $"product:{id}",
+                          async token => await db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, token),
+                          new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(5) },
+                          cancellationToken: ct);
+
+                  // gọi sau khi sửa (để lần đọc kế tiếp lấy dữ liệu mới)
+                  public ValueTask ForgetAsync(int id, CancellationToken ct) =>
+                      cache.RemoveAsync($"product:{id}", ct);
+              }
+            </script>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Loại</th><th>Lưu ở</th><th>Dùng khi</th></tr></thead>
+              <tbody>
+                <tr><td><code>IMemoryCache</code></td><td>RAM của một server</td><td>Chạy một bản</td></tr>
+                <tr><td><code>HybridCache</code></td><td>RAM, thêm Redis nếu có đăng ký</td><td>Mặc định nên chọn</td></tr>
+                <tr><td>Output cache</td><td>Cả response</td><td>GET công khai, giống nhau cho mọi người</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Output cache và rate limit</h3>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddOutputCache();
+              builder.Services.AddRateLimiter(o =>
+              {
+                  o.RejectionStatusCode = 429;             // mặc định là 503, dễ hiểu nhầm
+                  o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+                      ctx.Connection.RemoteIpAddress?.ToString() ?? "?",       // đếm riêng từng IP
+                      _ => new FixedWindowRateLimiterOptions
+                      {
+                          PermitLimit = 5,
+                          Window = TimeSpan.FromMinutes(1),
+                      }));
+              });
+
+              app.UseRateLimiter();
+              app.UseOutputCache();
+
+              app.MapPost("/login", () => "token").RequireRateLimiting("login");
+              app.MapGet("/provinces", () => new[] { "Hà Nội", "Huế" })
+                  .CacheOutput(p => p.Expire(TimeSpan.FromHours(1)));
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Sau reverse proxy, <code>RemoteIpAddress</code> là IP của proxy. Cấu hình <code>UseForwardedHeaders</code> (để lấy đúng IP client).</div>
+          </article>
+
+          <article class="card">
+            <h3>Log có cấu trúc</h3>
+            <script type="text/x-code" data-lang="cs">
+              public class InvoiceService(ILogger<InvoiceService> logger)
+              {
+                  public void Done(int orderId, double ms)
+                  {
+                      // ✅ {Tên} thành trường riêng (để lọc OrderId = 42 trong công cụ xem log)
+                      logger.LogInformation("Xuất hóa đơn {OrderId} trong {ElapsedMs} ms", orderId, ms);
+
+                      // ❌ nội suy $"" làm mất trường, chỉ còn một chuỗi chết
+                      logger.LogInformation($"Xuất hóa đơn {orderId} trong {ms} ms");
+                  }
+              }
+            </script>
+            <script type="text/x-code" data-lang="json" data-file="appsettings.json">
+              {
+                "Logging": {
+                  "LogLevel": {
+                    "Default": "Information",
+                    "Microsoft.AspNetCore": "Warning",
+                    "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+                  }
+                }
+              }
+            </script>
+            <p>Dòng cuối in ra mọi câu SQL, rất nên bật ở <code>appsettings.Development.json</code>. Không log token, mật khẩu, số thẻ. Nhiều project dùng <b>Serilog</b> làm phần ghi log, code gọi <code>ILogger</code> không đổi.</p>
+          </article>
+
+          <article class="card">
+            <h3>Health check và theo dõi</h3>
+            <script type="text/x-code" data-lang="cs">
+              builder.Services.AddHealthChecks()
+                  .AddCheck("disk", () => HealthCheckResult.Healthy(), tags: ["ready"]);
+
+              // còn sống không (để Kubernetes biết khi nào cần khởi động lại)
+              app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
+              // sẵn sàng nhận request chưa (để chưa gửi traffic vào khi database chưa kết nối)
+              app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
+            </script>
+            <ul>
+              <li><b>OpenTelemetry</b>: chuẩn thu trace, metric, log; .NET hỗ trợ sẵn, gửi tới Grafana, Datadog, Application Insights.</li>
+              <li><b>Aspire</b>: chạy API, database, Redis cùng lúc ở máy bằng một lệnh, kèm dashboard xem log và trace.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 18 Testing ============ -->
+      <section class="section" id="testing">
+        <div class="section-head"><span class="idx">18</span><h2>Testing</h2></div>
+        <p class="section-intro">Với API, integration test đáng tiền nhất: chạy cả app thật trong RAM, gọi HTTP thật, kiểm tra JSON trả về.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Unit test với xUnit</h3>
+            <script type="text/x-code" data-lang="cs">
+              public class DiscountTests
+              {
+                  [Fact]
+                  public void Giam_10_phan_tram()
+                  {
+                      var result = Pricing.Discount(200m, 10);
+                      Assert.Equal(180m, result);
+                  }
+
+                  [Theory]                                  // chạy một test với nhiều bộ dữ liệu
+                  [InlineData(100, 0, 100)]
+                  [InlineData(100, 100, 0)]
+                  public void Cac_moc(int price, int percent, int expected) =>
+                      Assert.Equal(expected, Pricing.Discount(price, percent));
+
+                  [Fact]
+                  public async Task Het_hang_thi_nem_loi()
+                  {
+                      var gateway = Substitute.For<IPaymentGateway>();                  // NSubstitute
+                      gateway.ChargeAsync(default, default).ReturnsForAnyArgs(true);
+                      await Assert.ThrowsAsync<OutOfStockException>(() => Pricing.BuyAsync(gateway, stock: 0));
+                  }
+              }
+            </script>
+            <div class="table-wrap"><table>
+              <thead><tr><th>xUnit</th><th>Kotlin</th><th>Dart</th></tr></thead>
+              <tbody>
+                <tr><td><code>[Fact]</code></td><td><code>@Test</code></td><td><code>test()</code></td></tr>
+                <tr><td><code>[Theory]</code></td><td><code>@ParameterizedTest</code></td><td>Vòng <code>for</code> quanh <code>test()</code></td></tr>
+                <tr><td>Constructor / <code>Dispose</code></td><td><code>@BeforeEach</code> / <code>@AfterEach</code></td><td><code>setUp</code> / <code>tearDown</code></td></tr>
+                <tr><td><code>Substitute.For&lt;T&gt;()</code></td><td><code>mockk&lt;T&gt;()</code></td><td>mocktail</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Integration test cả API</h3>
+            <script type="text/x-code" data-lang="cs" data-file="OrdersApiTests.cs">
+              // gói Microsoft.AspNetCore.Mvc.Testing
+              public class OrdersApiTests(WebApplicationFactory<Program> factory)
+                  : IClassFixture<WebApplicationFactory<Program>>
+              {
+                  // thay service thật bằng bản giả (để test không gọi cổng thanh toán)
+                  private readonly HttpClient _client = factory
+                      .WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+                          s.AddScoped<IPaymentGateway, FakeGateway>()))
+                      .CreateClient();
+
+                  [Fact]
+                  public async Task Ten_trong_thi_tra_400()
+                  {
+                      var res = await _client.PostAsJsonAsync("/products", new { name = "", price = 5000 });
+
+                      Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+                      var problem = await res.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+                      Assert.NotEmpty(problem!.Errors);
+                  }
+              }
+            </script>
+            <p>Từ .NET 10 không cần thêm dòng <code>public partial class Program;</code> như các bài viết cũ hướng dẫn.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Test với database nào</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Cách</th><th>Ưu</th><th>Nhược</th></tr></thead>
+              <tbody>
+                <tr><td><b>Testcontainers</b> (nên dùng)</td><td>Đúng loại database thật, tự bật tắt container</td><td>Cần Docker, khởi động vài giây</td></tr>
+                <tr><td>SQLite in-memory</td><td>Nhanh, có ràng buộc và transaction</td><td>Khác kiểu dữ liệu, thiếu hàm của SQL Server</td></tr>
+                <tr><td>EF InMemory provider</td><td>Nhanh nhất</td><td>Không phải SQL: bỏ qua khóa ngoại, unique. Test xanh nhưng chạy thật vẫn lỗi</td></tr>
+              </tbody>
+            </table></div>
+            <script type="text/x-code" data-lang="cs">
+              // gói Testcontainers.MsSql
+              public class DbFixture : IAsyncLifetime
+              {
+                  private readonly MsSqlContainer _db =
+                      new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+                  public string ConnectionString => _db.GetConnectionString();
+
+                  public Task InitializeAsync() => _db.StartAsync();                 // trước mọi test
+                  public Task DisposeAsync() => _db.DisposeAsync().AsTask();         // xong thì xóa container
+              }
+            </script>
+            <p>Mẫu trên theo xUnit v2 (template mặc định). Ở xUnit v3, hai hàm này trả về <code>ValueTask</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 19 Architecture ============ -->
+      <section class="section" id="architecture">
+        <div class="section-head"><span class="idx">19</span><h2>Tổ chức code: một feature hoàn chỉnh</h2></div>
+        <p class="section-intro">Ghép các mục trước lại. Bắt đầu đơn giản, tách lớp khi thật sự thấy đau.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Lớp trong app → lớp trong API</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Flutter / Android</th><th>ASP.NET Core</th></tr></thead>
+              <tbody>
+                <tr><td>Screen, Widget</td><td>Endpoint / controller: nhận và trả HTTP</td></tr>
+                <tr><td>BLoC, ViewModel</td><td>Không có; server không giữ state màn hình</td></tr>
+                <tr><td>UseCase</td><td>Service hoặc handler: nghiệp vụ</td></tr>
+                <tr><td>Repository</td><td><code>DbContext</code> đã đóng vai này</td></tr>
+                <tr><td>Remote data source</td><td>Typed <code>HttpClient</code></td></tr>
+                <tr><td>Entity / DTO</td><td>Entity EF Core / record request, response</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card">
+            <h3>Chia thư mục theo tính năng</h3>
+            <script type="text/x-code" data-lang="text">
+              Shop.Api/
+              ├── Program.cs
+              ├── Data/
+              │   ├── AppDbContext.cs
+              │   └── Migrations/
+              ├── Features/
+              │   ├── Orders/
+              │   │   ├── OrderEndpoints.cs     # route, mã HTTP
+              │   │   ├── OrderService.cs       # nghiệp vụ
+              │   │   └── OrderContracts.cs     # record request / response
+              │   └── Auth/
+              └── Common/
+                  ├── AppExceptionHandler.cs
+                  └── CorrelationIdMiddleware.cs
+            </script>
+            <p>Giống <code>lib/features/…</code> của Flutter: sửa một tính năng thì chỉ mở một thư mục.</p>
+          </article>
+
+          <article class="card wide">
+            <h3>Tạo đơn hàng từ đầu tới cuối</h3>
+            <script type="text/x-code" data-lang="cs" data-file="Features/Orders/OrderContracts.cs">
+              public record CreateOrderRequest(
+                  [Required, StringLength(100, MinimumLength = 2)] string CustomerName,
+                  [Required, MinLength(1)] List<CreateOrderLine> Lines);
+              public record CreateOrderLine([Range(1, int.MaxValue)] int ProductId, [Range(1, 999)] int Quantity);
+              public record OrderDto(int Id, string CustomerName, decimal Total, string Status);
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Features/Orders/OrderService.cs">
+              public class OrderService(AppDbContext db, TimeProvider clock, ILogger<OrderService> logger)
+              {
+                  public async Task<OrderDto> CreateAsync(int userId, CreateOrderRequest req, CancellationToken ct)
+                  {
+                      // lấy giá từ database, không tin giá client gửi
+                      var ids = req.Lines.Select(l => l.ProductId).Distinct().ToList();
+                      var products = await db.Products.AsNoTracking()
+                          .Where(p => ids.Contains(p.Id))
+                          .ToDictionaryAsync(p => p.Id, ct);
+
+                      if (ids.FirstOrDefault(id => !products.ContainsKey(id)) is var missing and not 0)
+                          throw new KeyNotFoundException($"Không có sản phẩm {missing}");
+
+                      var order = new Order
+                      {
+                          UserId = userId,
+                          CustomerName = req.CustomerName.Trim(),
+                          CreatedAt = clock.GetUtcNow(),          // TimeProvider (để test giả được giờ)
+                          Items = [.. req.Lines.Select(l => new OrderItem
+                          {
+                              ProductName = products[l.ProductId].Name,
+                              Price = products[l.ProductId].Price,
+                              Quantity = l.Quantity,
+                          })],
+                      };
+                      order.Total = order.Items.Sum(i => i.Price * i.Quantity);
+
+                      db.Orders.Add(order);
+                      await db.SaveChangesAsync(ct);
+                      logger.LogInformation("Tạo đơn {OrderId}, tổng {Total}", order.Id, order.Total);
+                      return new(order.Id, order.CustomerName, order.Total, order.Status.ToString());
+                  }
+              }
+            </script>
+            <script type="text/x-code" data-lang="cs" data-file="Features/Orders/OrderEndpoints.cs">
+              public static class OrderEndpoints
+              {
+                  public static void MapOrders(this IEndpointRouteBuilder app)
+                  {
+                      var group = app.MapGroup("/api/orders").WithTags("Orders").RequireAuthorization();
+                      group.MapPost("/", Create);
+                  }
+
+                  // chỉ lo HTTP: lấy user, gọi service, chọn mã trả về
+                  private static async Task<Created<OrderDto>> Create(
+                      CreateOrderRequest req, ClaimsPrincipal user, OrderService service, CancellationToken ct)
+                  {
+                      var dto = await service.CreateAsync(int.Parse(user.FindFirstValue("sub")!), req, ct);
+                      return TypedResults.Created($"/api/orders/{dto.Id}", dto);
+                  }
+              }
+            </script>
+          </article>
+
+          <article class="card wide">
+            <h3>Khi nào cần nhiều lớp hơn</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Câu hỏi</th><th>Gợi ý</th></tr></thead>
+              <tbody>
+                <tr><td>Có cần Repository bọc <code>DbContext</code>?</td><td>Thường không. <code>DbSet</code> đã là repository, <code>SaveChanges</code> đã là unit of work. Bọc khi cùng một query phức tạp dùng ở nhiều nơi.</td></tr>
+                <tr><td>Có cần interface cho mỗi service?</td><td>Chỉ khi có trên một bản cài đặt, hoặc cần giả khi test (cổng thanh toán, email).</td></tr>
+                <tr><td>Clean Architecture bốn project?</td><td>Hợp khi nghiệp vụ dày và sống nhiều năm. API thêm, đọc, sửa, xóa đơn thuần thì chỉ tốn công chuyển file.</td></tr>
+                <tr><td>MediatR / CQRS?</td><td>Gặp nhiều trong project có sẵn: mỗi use case là một <code>Handler</code>. Project mới gọi thẳng service cũng được. MediatR bản mới có giấy phép thương mại, kiểm tra trước khi thêm.</td></tr>
+                <tr><td>Microservices?</td><td>Bắt đầu bằng một app chia module rõ ràng, tách sau.</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 20 Deploy ============ -->
+      <section class="section" id="deploy">
+        <div class="section-head"><span class="idx">20</span><h2>Build, Docker, triển khai</h2></div>
+        <p class="section-intro">Kết quả build là một thư mục DLL chạy bằng <code>dotnet</code>, hoặc một container image.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Dockerfile nhiều bước</h3>
+            <script type="text/x-code" data-lang="docker" data-file="Dockerfile">
+              # Bước 1: image có SDK (để biên dịch), không đưa lên server
+              FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+              WORKDIR /src
+
+              # copy riêng .csproj trước (để Docker dùng lại lớp restore khi chỉ đổi code)
+              COPY src/Shop.Api/Shop.Api.csproj src/Shop.Api/
+              RUN dotnet restore src/Shop.Api/Shop.Api.csproj
+
+              COPY . .
+              RUN dotnet publish src/Shop.Api -c Release -o /app --no-restore
+
+              # Bước 2: image chỉ có runtime (để nhẹ và ít lỗ hổng)
+              FROM mcr.microsoft.com/dotnet/aspnet:10.0
+              WORKDIR /app
+              COPY --from=build /app .
+
+              # chạy bằng user thường (để lỡ bị chiếm app cũng không có quyền root)
+              USER $APP_UID
+              EXPOSE 8080
+              ENTRYPOINT ["dotnet", "Shop.Api.dll"]
+            </script>
+            <div class="note"><strong>⚠️ Lưu ý:</strong> Từ .NET 8, container lắng nghe cổng <b>8080</b>, không phải 80. Thêm <code>.dockerignore</code> có <code>bin/</code>, <code>obj/</code> (để không copy nhầm file build ở máy).</div>
+          </article>
+
+          <article class="card">
+            <h3>Chạy API cùng database ở máy</h3>
+            <script type="text/x-code" data-lang="yaml" data-file="compose.yaml">
+              services:
+                api:
+                  build: .
+                  ports: ["8080:8080"]
+                  environment:
+                    ASPNETCORE_ENVIRONMENT: Development
+                    ConnectionStrings__Default: "Server=db;Database=shop;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=true"
+                  depends_on: [db]
+
+                db:
+                  image: mcr.microsoft.com/mssql/server:2022-latest
+                  environment:
+                    ACCEPT_EULA: "Y"
+                    MSSQL_SA_PASSWORD: ${DB_PASSWORD}
+                  volumes: ["dbdata:/var/opt/mssql"]
+
+              volumes:
+                dbdata:
+            </script>
+            <script type="text/x-code" data-lang="bash">
+              # mật khẩu để trong .env, không commit (để không lộ lên git)
+              docker compose up --build
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Các kiểu publish</h3>
+            <script type="text/x-code" data-lang="bash">
+              # cần cài runtime trên server: nhẹ, thông dụng nhất
+              dotnet publish -c Release
+
+              # kèm luôn runtime (để chạy trên máy chưa cài .NET)
+              dotnet publish -c Release -r linux-x64 --self-contained
+
+              # tạo image không cần Dockerfile
+              dotnet publish -c Release -t:PublishContainer
+            </script>
+            <p class="eq"><b>🎯 Dart:</b> Native AOT (<code>&lt;PublishAot&gt;true&lt;/PublishAot&gt;</code>) giống <code>dart compile exe</code>: khởi động rất nhanh, ít RAM, nhưng không dùng được controller và nhiều thư viện dựa vào reflection.</p>
+          </article>
+
+          <article class="card">
+            <h3>CI với GitHub Actions</h3>
+            <script type="text/x-code" data-lang="yaml" data-file=".github/workflows/ci.yml">
+              name: CI
+              on: [push, pull_request]
+              jobs:
+                test:
+                  runs-on: ubuntu-latest
+                  steps:
+                    - uses: actions/checkout@v4
+                    - uses: actions/setup-dotnet@v4
+                      with:
+                        dotnet-version: 10.0.x
+                    - run: dotnet restore
+                    - run: dotnet build --no-restore -c Release
+                    - run: dotnet test --no-build -c Release
+            </script>
+          </article>
+
+          <article class="card wide">
+            <h3>Trước khi lên production</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Việc</th><th>Để làm gì</th></tr></thead>
+              <tbody>
+                <tr><td><code>ASPNETCORE_ENVIRONMENT=Production</code></td><td>Để không lộ trang lỗi chi tiết và tài liệu API</td></tr>
+                <tr><td>Secret nằm ở biến môi trường</td><td>Để image không chứa mật khẩu</td></tr>
+                <tr><td>Migration chạy ở bước riêng (script hoặc <code>dotnet ef migrations bundle</code>)</td><td>Để nhiều bản app khởi động cùng lúc không tranh nhau sửa schema</td></tr>
+                <tr><td><code>UseForwardedHeaders</code></td><td>Để app biết đúng IP và https khi đứng sau proxy</td></tr>
+                <tr><td>Health check nối với load balancer</td><td>Để traffic chỉ vào bản đã sẵn sàng</td></tr>
+                <tr><td>Log ghi ra stdout</td><td>Để nền tảng thu gom, không ghi file trong container</td></tr>
+                <tr><td>Data Protection key lưu ra ngoài</td><td>Để cookie đăng nhập còn hiệu lực sau khi deploy lại hoặc chạy nhiều bản</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 21 Gotchas ============ -->
+      <section class="section" id="gotchas">
+        <div class="section-head"><span class="idx">21</span><h2>Bẫy khi mang thói quen Kotlin/Dart sang</h2></div>
+        <p class="section-intro">Những chỗ code nhìn rất quen, biên dịch qua, nhưng chạy khác bạn nghĩ.</p>
+        <div class="grid">
+          <article class="card">
+            <h3><code>==</code> trên class so sánh reference</h3>
+            <script type="text/x-code" data-lang="cs">
+              var a = new List<int> { 1, 2 };
+              var b = new List<int> { 1, 2 };
+              Console.WriteLine(a == b);              // False (listOf(1,2) == listOf(1,2) của Kotlin là true)
+              Console.WriteLine(a.SequenceEqual(b));  // True
+
+              // record và string thì so theo giá trị
+              Console.WriteLine("ab" == string.Concat("a", "b"));   // True
+            </script>
+          </article>
+
+          <article class="card">
+            <h3><code>async void</code> làm sập process</h3>
+            <script type="text/x-code" data-lang="cs">
+              // ❌ không ai await được, lỗi bên trong giết cả server
+              async void SendMail() { await Task.Delay(10); throw new Exception("SMTP lỗi"); }
+
+              // ✅ luôn trả Task
+              async Task SendMailAsync() { await Task.Delay(10); }
+            </script>
+            <p>Dart viết <code>void f() async</code> bình thường, C# thì không. Để ý lambda truyền vào tham số kiểu <code>Action</code>: <code>list.ForEach(async x =&gt; …)</code> chính là <code>async void</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>Giờ giấc: dùng <code>DateTimeOffset</code> và UTC</h3>
+            <script type="text/x-code" data-lang="cs">
+              var bad = DateTime.Now;               // ❌ giờ của máy chủ, đổi server là lệch
+              var good = DateTimeOffset.UtcNow;     // ✅ kèm múi giờ, so sánh được
+
+              var vn = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+              var local = TimeZoneInfo.ConvertTime(good, vn);     // chỉ đổi lúc hiển thị
+
+              DateOnly birthday = new(2000, 1, 15);  // ngày không có giờ ≈ LocalDate
+            </script>
+            <p>Npgsql từ chối lưu <code>DateTimeOffset</code> có offset khác 0 vào <code>timestamptz</code>, nên cứ lưu UTC.</p>
+          </article>
+
+          <article class="card">
+            <h3>Tràn số không báo lỗi</h3>
+            <script type="text/x-code" data-lang="cs">
+              int max = int.MaxValue;
+              Console.WriteLine(max + 1);           // -2147483648, im lặng
+
+              // checked (để ném OverflowException thay vì sai số)
+              try { Console.WriteLine(checked(max + 1)); }
+              catch (OverflowException) { Console.WriteLine("tràn"); }
+
+              Console.WriteLine(0.1 + 0.2 == 0.3);      // False
+              Console.WriteLine(0.1m + 0.2m == 0.3m);   // True → tiền dùng decimal
+            </script>
+            <p><code>int</code> của Dart là 64-bit, của C# là 32-bit. Kotlin tràn số im lặng giống C#.</p>
+          </article>
+
+          <article class="card">
+            <h3>Sửa list trong lúc <code>foreach</code></h3>
+            <script type="text/x-code" data-lang="cs">
+              var items = new List<int> { 1, 2, 3, 4 };
+
+              // ❌ InvalidOperationException
+              // foreach (var x in items) if (x % 2 == 0) items.Add(x);
+
+              // ✅ có hàm sẵn
+              items.RemoveAll(x => x % 2 == 0);
+            </script>
+            <p>Giống <code>ConcurrentModificationException</code> (Kotlin/JVM) và <code>ConcurrentModificationError</code> (Dart).</p>
+          </article>
+
+          <article class="card">
+            <h3><code>FirstOrDefault</code> trên số trả về 0</h3>
+            <script type="text/x-code" data-lang="cs">
+              int[] scores = [5, 7];
+              var hit = scores.FirstOrDefault(s => s > 10);
+              Console.WriteLine(hit);                        // 0, không phải null
+
+              // ✅ ép sang nullable (để phân biệt "không có" với "bằng 0")
+              int? found = scores.Cast<int?>().FirstOrDefault(s => s > 10);
+              Console.WriteLine(found is null);              // True
+            </script>
+            <p><code>int</code>, <code>bool</code>, <code>DateTime</code>, <code>Guid</code> là value type: "default" của chúng là 0, false…, không phải <code>null</code>.</p>
+          </article>
+
+          <article class="card">
+            <h3>Dùng chung <code>DbContext</code> cho hai việc song song</h3>
+            <script type="text/x-code" data-lang="cs">
+              // ❌ InvalidOperationException: A second operation was started on this context…
+              // await Task.WhenAll(db.Orders.CountAsync(ct), db.Products.CountAsync(ct));
+
+              // ✅ tuần tự, thường là đủ nhanh
+              var orders = await db.Orders.CountAsync(ct);
+              var products = await db.Products.CountAsync(ct);
+
+              // ✅ thật sự cần song song: mỗi việc một DbContext
+              // builder.Services.AddDbContextFactory<AppDbContext>(…) rồi CreateDbContextAsync
+            </script>
+          </article>
+
+          <article class="card">
+            <h3>Quên <code>await</code></h3>
+            <script type="text/x-code" data-lang="cs" data-file="mẫu sai">
+              // ❌ trả 200 trước khi lưu xong; scope đóng, DbContext bị dispose giữa chừng
+              app.MapPost("/save", (AppDbContext db) =>
+              {
+                  db.SaveChangesAsync();
+                  return Results.Ok();
+              });
+            </script>
+            <p>Hàm có <code>async</code> thì compiler cảnh báo CS4014, nhưng lambda không <code>async</code> như trên thì <b>không</b>. Kotlin không có bẫy này vì <code>suspend</code> tự chờ.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 22 Migrate ============ -->
+      <section class="section" id="migrate">
+        <div class="section-head"><span class="idx">22</span><h2>Cũ → Mới, và thư viện tương đương</h2></div>
+        <p class="section-intro">Để đọc được code cũ, và để biết nên tìm gì khi cần một thứ đã quen bên Kotlin/Dart.</p>
+        <div class="grid">
+          <article class="card wide">
+            <h3>Cú pháp cũ hay gặp trong project có sẵn</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Cũ</th><th>Mới</th></tr></thead>
+              <tbody>
+                <tr><td><code>Startup.cs</code> với <code>ConfigureServices</code>, <code>Configure</code></td><td>Tất cả trong <code>Program.cs</code> (từ .NET 6)</td></tr>
+                <tr><td><code>private readonly IFoo _foo;</code> + constructor gán tay</td><td>Primary constructor (C# 12); team vẫn dùng kiểu cũ thì theo team</td></tr>
+                <tr><td><code>namespace Shop { … }</code></td><td><code>namespace Shop;</code></td></tr>
+                <tr><td><code>new List&lt;int&gt; { 1, 2 }</code></td><td><code>[1, 2]</code></td></tr>
+                <tr><td><code>if (x != null)</code></td><td><code>if (x is not null)</code></td></tr>
+                <tr><td><code>string.Format("{0}", x)</code></td><td><code>$"{x}"</code></td></tr>
+                <tr><td>Newtonsoft.Json: <code>JsonConvert</code>, <code>[JsonProperty]</code></td><td>System.Text.Json: <code>JsonSerializer</code>, <code>[JsonPropertyName]</code></td></tr>
+                <tr><td><code>new HttpClient()</code>, <code>WebClient</code></td><td><code>AddHttpClient&lt;T&gt;()</code></td></tr>
+                <tr><td>Swashbuckle trong template</td><td><code>AddOpenApi()</code> + Scalar</td></tr>
+                <tr><td>Middleware bắt lỗi viết tay</td><td><code>IExceptionHandler</code> (từ .NET 8)</td></tr>
+                <tr><td><code>DateTime.UtcNow</code> gọi thẳng</td><td>Inject <code>TimeProvider</code> (từ .NET 8)</td></tr>
+                <tr><td><code>lock (new object())</code> trên field <code>object</code></td><td>Field kiểu <code>Lock</code> (từ .NET 9)</td></tr>
+                <tr><td>File <code>.sln</code></td><td><code>.slnx</code> (mặc định từ .NET 10)</td></tr>
+                <tr><td>Entity Framework 6 (<code>System.Data.Entity</code>)</td><td>EF Core (<code>Microsoft.EntityFrameworkCore</code>)</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+
+          <article class="card wide">
+            <h3>Cần thứ này thì tìm gì</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Việc</th><th>Kotlin</th><th>Dart</th><th>.NET</th></tr></thead>
+              <tbody>
+                <tr><td>Gọi REST</td><td>Retrofit, Ktor client</td><td>dio, retrofit</td><td>Typed <code>HttpClient</code>, Refit</td></tr>
+                <tr><td>ORM</td><td>Room, Exposed</td><td>Drift</td><td>EF Core</td></tr>
+                <tr><td>SQL viết tay</td><td>SQLDelight</td><td>sqflite</td><td>Dapper</td></tr>
+                <tr><td>DI</td><td>Hilt, Koin</td><td>get_it</td><td>Có sẵn</td></tr>
+                <tr><td>Validate</td><td>Konform</td><td>formz</td><td>DataAnnotations, FluentValidation</td></tr>
+                <tr><td>Map object</td><td>MapStruct</td><td>auto_mappr</td><td>Viết tay, Mapperly</td></tr>
+                <tr><td>Log</td><td>Timber, Kermit</td><td>logger</td><td><code>ILogger</code>, Serilog</td></tr>
+                <tr><td>Thử lại, timeout</td><td>Resilience4j</td><td>dio_smart_retry</td><td>Http.Resilience (dựa trên Polly)</td></tr>
+                <tr><td>Việc nền có lưu trữ</td><td>WorkManager</td><td>workmanager</td><td>Hangfire, Quartz.NET</td></tr>
+                <tr><td>Mock</td><td>MockK</td><td>mocktail</td><td>NSubstitute, Moq</td></tr>
+                <tr><td>Phân tích code</td><td>detekt, ktlint</td><td>flutter_lints</td><td>Analyzer có sẵn + <code>.editorconfig</code></td></tr>
+                <tr><td>Sinh code</td><td>KSP</td><td>build_runner</td><td>Source generator, tự chạy khi build</td></tr>
+              </tbody>
+            </table></div>
+            <div class="note"><strong>⚠️ Giấy phép:</strong> Các bản mới của AutoMapper, MediatR, MassTransit và FluentAssertions đã chuyển sang giấy phép thương mại (có điều kiện miễn phí riêng). Project có sẵn thường ghim ở bản cũ; đừng nâng major khi chưa hỏi team.</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="../assets/vendor/prism/prism.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-csharp.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-kotlin.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-dart.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-json.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-docker.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-yaml.min.js"></script>
+<script src="../assets/vendor/prism/components/prism-bash.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var THEME_KEY = 'cheatsheet-theme';
+
+  /* ---------- Theme ---------- */
+  try {
+    var saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  } catch (e) {}
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function effectiveTheme() {
+    return root.getAttribute('data-theme') || (mq && mq.matches ? 'dark' : 'light');
+  }
+  var iconMoon = document.getElementById('iconMoon');
+  var iconSun = document.getElementById('iconSun');
+  function syncThemeIcon() {
+    var dark = effectiveTheme() === 'dark';
+    iconMoon.hidden = dark;
+    iconSun.hidden = !dark;
+  }
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    syncThemeIcon();
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', syncThemeIcon);
+  syncThemeIcon();
+
+  /* ---------- Code blocks ---------- */
+  var LANG = { cs: 'csharp', kotlin: 'kotlin', dart: 'dart', json: 'json', xml: 'markup', bash: 'bash', docker: 'docker', yaml: 'yaml', text: 'none' };
+  // Prism 1.29 chưa biết các từ khóa C# mới
+  if (window.Prism && Prism.languages.csharp) {
+    Prism.languages.insertBefore('csharp', 'class-name', {
+      'keyword-new': { pattern: /\b(?:required|closed(?=\s+record)|union(?=\s+[A-Z])|extension(?=\()|field(?=\s*=))\b/, alias: 'keyword' }
+    });
+  }
+  var LABEL = { cs: 'C#', kotlin: 'Kotlin', dart: 'Dart', json: 'JSON', xml: 'XML', bash: 'Terminal', docker: 'Docker', yaml: 'YAML', text: 'Text' };
+  var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+
+  function dedent(src) {
+    var lines = src.replace(/\r/g, '').split('\n');
+    while (lines.length && !lines[0].trim()) lines.shift();
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    var indent = Infinity;
+    lines.forEach(function (l) {
+      if (l.trim()) indent = Math.min(indent, l.match(/^ */)[0].length);
+    });
+    if (!isFinite(indent)) indent = 0;
+    return lines.map(function (l) { return l.slice(indent); }).join('\n');
+  }
+
+  function fallbackSelect(pre) {
+    var range = document.createRange();
+    range.selectNodeContents(pre);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  var blocks = document.querySelectorAll('script[type="text/x-code"]');
+  Array.prototype.forEach.call(blocks, function (s) {
+    var key = s.getAttribute('data-lang') || 'text';
+    var file = s.getAttribute('data-file');
+    var text = dedent(s.textContent);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'code';
+    var head = document.createElement('div');
+    head.className = 'code-head';
+    var lang = document.createElement('span');
+    lang.className = 'lang';
+    lang.textContent = LABEL[key] || key;
+    head.appendChild(lang);
+    if (file) {
+      var f = document.createElement('span');
+      f.className = 'file';
+      f.textContent = '· ' + file;
+      head.appendChild(f);
+    }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.innerHTML = copyIcon + '<span>Copy</span>';
+    btn.setAttribute('aria-label', 'Copy đoạn code');
+    head.appendChild(btn);
+
+    var pre = document.createElement('pre');
+    var code = document.createElement('code');
+    code.className = 'language-' + (LANG[key] || 'none');
+    code.textContent = text;
+    pre.appendChild(code);
+    wrap.appendChild(head);
+    wrap.appendChild(pre);
+    s.parentNode.replaceChild(wrap, s);
+
+    btn.addEventListener('click', function () {
+      function done(ok) {
+        btn.classList.toggle('done', ok);
+        btn.innerHTML = (ok ? checkIcon : copyIcon) + '<span>' + (ok ? 'Đã copy' : 'Đã chọn, nhấn Ctrl+C') + '</span>';
+        setTimeout(function () {
+          btn.classList.remove('done');
+          btn.innerHTML = copyIcon + '<span>Copy</span>';
+        }, 1800);
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackSelect(pre); done(false); });
+      } catch (e) {
+        fallbackSelect(pre);
+        done(false);
+      }
+    });
+
+    if (window.Prism && LANG[key] && LANG[key] !== 'none' && Prism.languages[LANG[key]]) {
+      try { Prism.highlightElement(code); } catch (e) {}
+    }
+  });
+
+  /* ---------- Mobile sidebar ---------- */
+  var body = document.body;
+  var menuBtn = document.getElementById('menuBtn');
+  function setNav(open) {
+    body.classList.toggle('nav-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+  menuBtn.addEventListener('click', function () { setNav(!body.classList.contains('nav-open')); });
+  document.getElementById('overlay').addEventListener('click', function () { setNav(false); });
+  document.querySelectorAll('#nav a').forEach(function (a) {
+    a.addEventListener('click', function () { setNav(false); });
+  });
+
+  /* ---------- Scroll spy ---------- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+  var navLinks = {};
+  document.querySelectorAll('#nav a').forEach(function (a) { navLinks[a.getAttribute('href').slice(1)] = a; });
+  function setActive(id) {
+    Object.keys(navLinks).forEach(function (k) { navLinks[k].classList.toggle('active', k === id); });
+  }
+  function spy() {
+    var offset = 110, current = null;
+    for (var i = 0; i < sections.length; i++) {
+      var sec = sections[i];
+      if (sec.hidden) continue;
+      if (sec.getBoundingClientRect().top - offset <= 0) current = sec.id;
+    }
+    if (!current) {
+      for (var j = 0; j < sections.length; j++) if (!sections[j].hidden) { current = sections[j].id; break; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      for (var k = sections.length - 1; k >= 0; k--) if (!sections[k].hidden) { current = sections[k].id; break; }
+    }
+    if (current) setActive(current);
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { spy(); ticking = false; });
+  }, { passive: true });
+  window.addEventListener('resize', spy);
+  spy();
+
+  /* ---------- Search ---------- */
+  function norm(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  }
+  var index = sections.map(function (sec) {
+    var head = norm(sec.querySelector('.section-head').textContent);
+    var cards = Array.prototype.slice.call(sec.querySelectorAll('.card')).map(function (c) {
+      return { el: c, text: norm(c.textContent) + ' ' + head };
+    });
+    return { el: sec, cards: cards, link: navLinks[sec.id] };
+  });
+  var totalCards = index.reduce(function (n, s) { return n + s.cards.length; }, 0);
+  var input = document.getElementById('searchInput');
+  var countEl = document.getElementById('resultCount');
+  var emptyEl = document.getElementById('emptyState');
+
+  function runSearch() {
+    var q = norm(input.value.trim());
+    var terms = q ? q.split(/\s+/) : [];
+    var shown = 0;
+    index.forEach(function (s) {
+      var visibleInSection = 0;
+      s.cards.forEach(function (c) {
+        var match = terms.every(function (t) { return c.text.indexOf(t) !== -1; });
+        c.el.hidden = !match;
+        if (match) visibleInSection++;
+      });
+      s.el.hidden = visibleInSection === 0;
+      if (s.link) s.link.parentNode.classList.toggle('no-match', visibleInSection === 0);
+      shown += visibleInSection;
+    });
+    countEl.textContent = terms.length ? shown + '/' + totalCards + ' mục' : '';
+    emptyEl.classList.toggle('show', terms.length > 0 && shown === 0);
+    spy();
+  }
+  input.addEventListener('input', function () {
+    runSearch();
+    if (input.value.trim()) {
+      var first = index.find(function (s) { return !s.el.hidden; });
+      var hero = document.querySelector('.hero');
+      if (first && hero.getBoundingClientRect().bottom < 0) {
+        first.el.scrollIntoView({ block: 'start' });
+      }
+    }
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { input.value = ''; runSearch(); input.blur(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+    if (e.key === 'Escape') setNav(false);
+  });
+})();
+</script>
+</body>
+</html>
