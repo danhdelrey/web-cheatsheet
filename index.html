@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Web Cheatsheets</title>
-<meta name="description" content="Sáu cheatsheet HTML, CSS, JavaScript/TypeScript, Angular, Tailwind CSS và .NET backend cho dev đã quen Flutter, Jetpack Compose, Dart và Kotlin.">
+<meta name="description" content="Bảy cheatsheet HTML, CSS, JavaScript/TypeScript, Angular, Tailwind CSS, .NET backend và Oracle SQL cho dev đã quen Flutter, Jetpack Compose, Dart và Kotlin.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="assets/site.js"></script>
@@ -23,6 +23,7 @@
   --c-ng:#b81d55;   --c-ng-soft:#fbe7ee;
   --c-tw:#0369a1;   --c-tw-soft:#e0f2fe;
   --c-net:#5b34c9;  --c-net-soft:#ece6fb;
+  --c-ora:#b3361f;  --c-ora-soft:#fbe8e3;
   --shadow:0 1px 2px rgba(23,26,34,.05),0 4px 14px rgba(23,26,34,.05);
   --font-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
@@ -38,6 +39,7 @@
     --c-ng:#ff6c9c;   --c-ng-soft:#3a1726;
     --c-tw:#38bdf8;   --c-tw-soft:#0c2a3f;
     --c-net:#b39bff;  --c-net-soft:#271f42;
+    --c-ora:#ff8f78;  --c-ora-soft:#3a1a12;
     --shadow:0 1px 2px rgba(0,0,0,.3);
     color-scheme:dark;
   }
@@ -51,6 +53,7 @@
   --c-ng:#ff6c9c;   --c-ng-soft:#3a1726;
   --c-tw:#38bdf8;   --c-tw-soft:#0c2a3f;
   --c-net:#b39bff;  --c-net-soft:#271f42;
+  --c-ora:#ff8f78;  --c-ora-soft:#3a1a12;
   --shadow:0 1px 2px rgba(0,0,0,.3);
   color-scheme:dark;
 }
@@ -106,6 +109,7 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.12;letter-spacing:-.025
 [data-k="angular"]{--c:var(--c-ng);--cs:var(--c-ng-soft)}
 [data-k="tailwind"]{--c:var(--c-tw);--cs:var(--c-tw-soft)}
 [data-k="dotnet"]{--c:var(--c-net);--cs:var(--c-net-soft)}
+[data-k="oracle"]{--c:var(--c-ora);--cs:var(--c-ora-soft)}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
   border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
 .card-head{display:flex;gap:14px;align-items:flex-start;padding:20px 20px 0;text-decoration:none}
@@ -164,12 +168,12 @@ footer p{margin:0}
   </header>
 
   <section class="hero">
-    <p class="eyebrow">HTML → CSS → JS/TS → Angular → Tailwind → .NET</p>
+    <p class="eyebrow">HTML → CSS → JS/TS → Angular → Tailwind → .NET → Oracle</p>
     <h1>Cheatsheet web cho dev Flutter &amp; Compose</h1>
-    <p class="lede">Sáu bảng tra dùng hằng ngày, từ giao diện tới backend. Mỗi mục đặt cạnh widget, composable, Dart hoặc Kotlin bạn đã quen, kèm snippet copy được và những chỗ dễ mang thói quen sai sang.</p>
+    <p class="lede">Bảy bảng tra dùng hằng ngày, từ giao diện tới backend và database. Mỗi mục đặt cạnh widget, composable, Dart hoặc Kotlin bạn đã quen, kèm snippet copy được và những chỗ dễ mang thói quen sai sang.</p>
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <label for="q" class="vh">Tìm trong cả sáu cheatsheet</label>
+      <label for="q" class="vh">Tìm trong cả bảy cheatsheet</label>
       <input id="q" type="search" placeholder="Tìm xuyên trang: flex, dialog, signal, record…" autocomplete="off" spellcheck="false" enterkeyhint="go">
       <kbd aria-hidden="true">/</kbd>
     </div>
@@ -202,7 +206,9 @@ footer p{margin:0}
     { k: 'tailwind', step: '05', name: 'Tailwind CSS', full: 'Tailwind CSS v4.3 trực quan', mark: 'tw',
       intro: 'Mỗi class có demo chạy thật: lab flex/grid bấm chip, bảng màu và thang spacing click là copy, thước breakpoint, container query, playground biên dịch ngay trong trình duyệt.' },
     { k: 'dotnet', step: '06', name: '.NET Backend', full: 'C# & ASP.NET Core cho dev Kotlin & Dart', mark: 'C#',
-      intro: 'C# đối chiếu từng cú pháp với Kotlin và Dart, rồi tới minimal API, middleware, DI, EF Core, JWT, test, Docker. Viết cho .NET 10 LTS, có ghi chú phần mới của .NET 11.' }
+      intro: 'C# đối chiếu từng cú pháp với Kotlin và Dart, rồi tới minimal API, middleware, DI, EF Core, JWT, test, Docker. Viết cho .NET 10 LTS, có ghi chú phần mới của .NET 11.' },
+    { k: 'oracle', step: '07', name: 'Oracle SQL', full: 'Oracle SQL & PL/SQL cho dev .NET', mark: 'SQL',
+      intro: 'Những chỗ Oracle khác SQLite và SQL Server: chuỗi rỗng là NULL, tên CHỮ HOA, ROWNUM, MERGE, khóa dòng. Rồi gọi từ ODP.NET, Dapper, EF Core và tra lỗi ORA. Chạy trên 19c, ghi chú phần mới của 26ai.' }
   ];
   var INDEX = window.CHEATSHEET_INDEX || {};
   var $ = function (id) { return document.getElementById(id); };

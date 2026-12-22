@@ -24,7 +24,8 @@
     { slug: 'js-ts', name: 'JavaScript & TypeScript', sub: 'ES2023+, TS strict', mark: 'JS', color: '#2a64aa' },
     { slug: 'angular', name: 'Angular', sub: 'v17+ → v22, signals', mark: 'A', color: '#b81d55' },
     { slug: 'tailwind', name: 'Tailwind CSS', sub: 'v4.3, demo trực quan', mark: 'tw', color: '#0369a1' },
-    { slug: 'dotnet', name: '.NET Backend', sub: 'C#, ASP.NET Core, EF Core', mark: 'C#', color: '#5b34c9' }
+    { slug: 'dotnet', name: '.NET Backend', sub: 'C#, ASP.NET Core, EF Core', mark: 'C#', color: '#5b34c9' },
+    { slug: 'oracle', name: 'Oracle SQL', sub: 'SQL, PL/SQL cho .NET', mark: 'SQL', color: '#b3361f' }
   ];
 
   var CSS = [
@@ -84,7 +85,7 @@
       menu.appendChild(a);
     });
     var home = el('div', { 'class': 'cs-home' },
-      '<a href="' + base + '"><span class="cs-txt"><b>← Trang chủ</b><small>Tìm xuyên cả 6 cheatsheet</small></span></a>');
+      '<a href="' + base + '"><span class="cs-txt"><b>← Trang chủ</b><small>Tìm xuyên cả 7 cheatsheet</small></span></a>');
     menu.appendChild(home);
 
     function setOpen(open) {
